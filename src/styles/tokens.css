@@ -1,0 +1,266 @@
+:root {
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --sidebar-w: 256px;
+  --sidebar-w-collapsed: 64px;
+  --topbar-h: 56px;
+  --detail-w: 360px;
+  --blur-strength: 14px;
+}
+
+/* 1. Swordash Sáng (Default) — measured from uploaded Swordash lobby UI */
+:root[data-theme='swordash-day'] {
+  --bg-backdrop:
+    radial-gradient(circle at 22% 18%, rgba(253, 214, 123, 0.28), transparent 46%),
+    radial-gradient(circle at 82% 78%, rgba(188, 177, 141, 0.34), transparent 52%),
+    linear-gradient(150deg, #F1EEE7 0%, #E5E4DF 48%, #E7ECE5 100%);
+  --sidebar-bg: rgba(107, 99, 74, 0.94);
+  --sidebar-text: #F6F4EC;
+  --sidebar-muted: rgba(246, 244, 236, 0.68);
+  --sidebar-hover: rgba(255, 255, 255, 0.11);
+  --sidebar-active: rgba(253, 214, 123, 0.22);
+  --sidebar-active-border: #FDD67B;
+  --sidebar-divider: rgba(255, 255, 255, 0.12);
+
+  --topbar-bg: rgba(241, 238, 231, 0.80);
+  --glass-bg: rgba(246, 244, 237, 0.82);
+  --glass-rail-bg: rgba(224, 219, 199, 0.66);
+  --surface-card: rgba(255, 253, 247, 0.88);
+  --surface-tile: #E6E6DC;
+  --surface-tile-active: #D9E2CE;
+  --surface-input: rgba(255, 255, 255, 0.78);
+
+  --border: rgba(91, 80, 58, 0.18);
+  --border-strong: rgba(91, 80, 58, 0.34);
+
+  --text-primary: #3A2F29;
+  --text-secondary: #5B503A;
+  --text-muted: #726853;
+
+  --accent: #B8861A;
+  --accent-bg: #FDD67B;
+  --accent-text: #3A2F29;
+  --accent-soft: rgba(240, 201, 109, 0.26);
+  --olive: #6F6E4F;
+  --olive-text: #F7F5EE;
+  --danger: #873039;
+  --danger-soft: rgba(135, 48, 57, 0.13);
+  --success: #3E6B48;
+  --success-soft: rgba(62, 107, 72, 0.14);
+  --info: #315D75;
+  --info-soft: rgba(49, 93, 117, 0.12);
+
+  --shadow-panel: 0 14px 36px rgba(76, 61, 54, 0.12);
+  --shadow-card: 0 2px 10px rgba(76, 61, 54, 0.08);
+  --hero-title-color: #3A2F29;
+  --hero-subtitle-color: #5B503A;
+}
+
+/* 2. Swordash Tối */
+:root[data-theme='swordash-night'] {
+  --bg-backdrop:
+    radial-gradient(circle at 20% 15%, rgba(240, 201, 109, 0.14), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(111, 110, 79, 0.20), transparent 50%),
+    linear-gradient(160deg, #1A1813 0%, #24211A 55%, #191812 100%);
+  --sidebar-bg: rgba(27, 25, 19, 0.88);
+  --sidebar-text: #F3EFE4;
+  --sidebar-muted: rgba(243, 239, 228, 0.62);
+  --sidebar-hover: rgba(255, 255, 255, 0.07);
+  --sidebar-active: rgba(240, 201, 109, 0.18);
+  --sidebar-active-border: #F0C96D;
+  --sidebar-divider: rgba(240, 201, 109, 0.14);
+
+  --topbar-bg: rgba(26, 24, 19, 0.78);
+  --glass-bg: rgba(39, 36, 28, 0.78);
+  --glass-rail-bg: rgba(30, 28, 22, 0.72);
+  --surface-card: rgba(49, 45, 35, 0.86);
+  --surface-tile: rgba(66, 60, 47, 0.78);
+  --surface-tile-active: rgba(88, 105, 73, 0.56);
+  --surface-input: rgba(22, 20, 15, 0.68);
+
+  --border: rgba(240, 201, 109, 0.16);
+  --border-strong: rgba(240, 201, 109, 0.34);
+
+  --text-primary: #F5F1E6;
+  --text-secondary: #D4CCB8;
+  --text-muted: #9E9683;
+
+  --accent: #F0C96D;
+  --accent-bg: #F0C96D;
+  --accent-text: #241F16;
+  --accent-soft: rgba(240, 201, 109, 0.18);
+  --olive: #6B634A;
+  --olive-text: #F6F3E8;
+  --danger: #E07A83;
+  --danger-soft: rgba(224, 122, 131, 0.16);
+  --success: #7EC38C;
+  --success-soft: rgba(126, 195, 140, 0.16);
+  --info: #7AB6D6;
+  --info-soft: rgba(122, 182, 214, 0.16);
+
+  --shadow-panel: 0 18px 42px rgba(0, 0, 0, 0.40);
+  --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.28);
+  --hero-title-color: #F5F1E6;
+  --hero-subtitle-color: rgba(245, 241, 230, 0.72);
+}
+
+/* 3. Sky Night — measured from uploaded Sky Planner screenshot */
+:root[data-theme='sky-night'] {
+  --bg-backdrop:
+    radial-gradient(circle at 60% 10%, rgba(164, 148, 178, 0.34), transparent 45%),
+    radial-gradient(circle at 30% 60%, rgba(63, 86, 109, 0.42), transparent 55%),
+    linear-gradient(155deg, #1E2C42 0%, #283043 52%, #1A2334 100%);
+  --sidebar-bg: rgba(28, 39, 58, 0.88);
+  --sidebar-text: #EDF2F8;
+  --sidebar-muted: rgba(237, 242, 248, 0.62);
+  --sidebar-hover: rgba(255, 255, 255, 0.08);
+  --sidebar-active: rgba(52, 78, 103, 0.86);
+  --sidebar-active-border: #8CC4F0;
+  --sidebar-divider: rgba(255, 255, 255, 0.09);
+
+  --topbar-bg: rgba(24, 34, 51, 0.74);
+  --glass-bg: rgba(40, 48, 67, 0.80);
+  --glass-rail-bg: rgba(37, 56, 81, 0.72);
+  --surface-card: rgba(50, 62, 86, 0.78);
+  --surface-tile: rgba(132, 133, 140, 0.26);
+  --surface-tile-active: rgba(136, 152, 128, 0.46);
+  --surface-input: rgba(18, 26, 40, 0.62);
+
+  --border: rgba(255, 255, 255, 0.11);
+  --border-strong: rgba(255, 255, 255, 0.24);
+
+  --text-primary: #F2F5F9;
+  --text-secondary: #C9D3E0;
+  --text-muted: #93A2B7;
+
+  --accent: #8CC4F0;
+  --accent-bg: #3F566D;
+  --accent-text: #FFFFFF;
+  --accent-soft: rgba(140, 196, 240, 0.18);
+  --olive: #344E67;
+  --olive-text: #FFFFFF;
+  --danger: #F08A96;
+  --danger-soft: rgba(240, 138, 150, 0.18);
+  --success: #8AC997;
+  --success-soft: rgba(138, 201, 151, 0.18);
+  --info: #8CC4F0;
+  --info-soft: rgba(140, 196, 240, 0.18);
+
+  --shadow-panel: 0 20px 46px rgba(8, 13, 24, 0.48);
+  --shadow-card: 0 4px 16px rgba(8, 13, 24, 0.26);
+  --hero-title-color: #FFFFFF;
+  --hero-subtitle-color: rgba(255, 255, 255, 0.76);
+}
+
+/* 4. Hoàng hôn */
+:root[data-theme='sky-dusk'] {
+  --bg-backdrop:
+    radial-gradient(circle at 75% 18%, rgba(244, 162, 97, 0.28), transparent 44%),
+    radial-gradient(circle at 18% 72%, rgba(162, 90, 136, 0.28), transparent 50%),
+    linear-gradient(155deg, #231C30 0%, #312540 54%, #1D1727 100%);
+  --sidebar-bg: rgba(31, 24, 44, 0.88);
+  --sidebar-text: #F6EEF8;
+  --sidebar-muted: rgba(246, 238, 248, 0.62);
+  --sidebar-hover: rgba(255, 255, 255, 0.08);
+  --sidebar-active: rgba(244, 162, 97, 0.20);
+  --sidebar-active-border: #F4A261;
+  --sidebar-divider: rgba(255, 255, 255, 0.09);
+
+  --topbar-bg: rgba(30, 23, 42, 0.76);
+  --glass-bg: rgba(46, 36, 61, 0.78);
+  --glass-rail-bg: rgba(38, 29, 52, 0.72);
+  --surface-card: rgba(58, 45, 76, 0.82);
+  --surface-tile: rgba(255, 255, 255, 0.07);
+  --surface-tile-active: rgba(244, 162, 97, 0.24);
+  --surface-input: rgba(20, 15, 30, 0.62);
+
+  --border: rgba(255, 224, 200, 0.12);
+  --border-strong: rgba(244, 162, 97, 0.34);
+
+  --text-primary: #FAF2EE;
+  --text-secondary: #DECDE2;
+  --text-muted: #AB98B5;
+
+  --accent: #F4A261;
+  --accent-bg: #F4A261;
+  --accent-text: #271B2A;
+  --accent-soft: rgba(244, 162, 97, 0.18);
+  --olive: #563F68;
+  --olive-text: #FFFFFF;
+  --danger: #F28482;
+  --danger-soft: rgba(242, 132, 130, 0.18);
+  --success: #84C79B;
+  --success-soft: rgba(132, 199, 155, 0.18);
+  --info: #8ECAE6;
+  --info-soft: rgba(142, 202, 230, 0.18);
+
+  --shadow-panel: 0 20px 46px rgba(10, 5, 18, 0.48);
+  --shadow-card: 0 4px 16px rgba(10, 5, 18, 0.28);
+  --hero-title-color: #FAF2EE;
+  --hero-subtitle-color: rgba(250, 242, 238, 0.72);
+}
+
+/* 5. Rừng xanh */
+:root[data-theme='sky-forest'] {
+  --bg-backdrop:
+    radial-gradient(circle at 25% 18%, rgba(123, 196, 154, 0.20), transparent 44%),
+    radial-gradient(circle at 80% 75%, rgba(65, 117, 102, 0.28), transparent 50%),
+    linear-gradient(155deg, #13211D 0%, #1B2E28 54%, #101C18 100%);
+  --sidebar-bg: rgba(18, 31, 27, 0.90);
+  --sidebar-text: #EBF5EF;
+  --sidebar-muted: rgba(235, 245, 239, 0.62);
+  --sidebar-hover: rgba(255, 255, 255, 0.08);
+  --sidebar-active: rgba(123, 196, 154, 0.20);
+  --sidebar-active-border: #7BC49A;
+  --sidebar-divider: rgba(255, 255, 255, 0.09);
+
+  --topbar-bg: rgba(17, 29, 25, 0.78);
+  --glass-bg: rgba(27, 45, 39, 0.80);
+  --glass-rail-bg: rgba(22, 37, 32, 0.74);
+  --surface-card: rgba(34, 56, 49, 0.84);
+  --surface-tile: rgba(255, 255, 255, 0.06);
+  --surface-tile-active: rgba(123, 196, 154, 0.24);
+  --surface-input: rgba(12, 22, 19, 0.62);
+
+  --border: rgba(176, 224, 198, 0.13);
+  --border-strong: rgba(123, 196, 154, 0.34);
+
+  --text-primary: #EDF7F1;
+  --text-secondary: #C5DDD0;
+  --text-muted: #8FAEA0;
+
+  --accent: #7BC49A;
+  --accent-bg: #7BC49A;
+  --accent-text: #102119;
+  --accent-soft: rgba(123, 196, 154, 0.18);
+  --olive: #2D5144;
+  --olive-text: #FFFFFF;
+  --danger: #EE8890;
+  --danger-soft: rgba(238, 136, 144, 0.18);
+  --success: #8CE0A9;
+  --success-soft: rgba(140, 224, 169, 0.18);
+  --info: #7CC8DF;
+  --info-soft: rgba(124, 200, 223, 0.18);
+
+  --shadow-panel: 0 20px 46px rgba(4, 12, 10, 0.48);
+  --shadow-card: 0 4px 16px rgba(4, 12, 10, 0.28);
+  --hero-title-color: #EDF7F1;
+  --hero-subtitle-color: rgba(237, 247, 241, 0.72);
+}
+
+:root[data-blur='off'] {
+  --blur-strength: 0px;
+}
+
+:root[data-font-size='sm'] {
+  font-size: 14px;
+}
+:root[data-font-size='md'] {
+  font-size: 15px;
+}
+:root[data-font-size='lg'] {
+  font-size: 16.5px;
+}
