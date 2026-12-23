@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {
@@ -10,6 +10,7 @@ import {
   ExternalLink,
   Info,
   Lightbulb,
+  Plus,
   Search,
   ShieldAlert,
   X,
@@ -41,20 +42,24 @@ export interface PageFilterState {
 
 export function BlockRenderer({
   block,
+  editMode,
   filter,
   progress,
   selectedCardId,
   onToggleProgress,
   onSelectCard,
+  onAddItem,
   onNavigatePage,
   renderChildTab,
 }: {
   block: WikiBlock;
+  editMode?: boolean;
   filter: PageFilterState;
   progress: ProgressMap;
   selectedCardId: string | null;
   onToggleProgress: (key: string) => void;
   onSelectCard: (block: WikiBlock, item: CardGridItem) => void;
+  onAddItem?: (blockId: string) => void;
   onNavigatePage: (pageId: string) => void;
   renderChildTab?: (parentBlock: WikiBlock, tabKey: string) => React.ReactNode;
 }) {
@@ -68,11 +73,13 @@ export function BlockRenderer({
         <CardGridView
           block={block}
           data={block.data as unknown as CardGridData}
+          editMode={Boolean(editMode)}
           filter={filter}
           progress={progress}
           selectedCardId={selectedCardId}
           onToggleProgress={onToggleProgress}
           onSelectCard={onSelectCard}
+          onAddItem={onAddItem}
         />
       );
     case 'data-table':
@@ -169,29 +176,120 @@ function FilterBarView({ data, filter }: { data: FilterBarData; filter: PageFilt
   );
 }
 
+const CardTile = memo(function CardTile({
+  item,
+  tileSize,
+  showLabel,
+  dimUnchecked,
+  done,
+  selected,
+  onOpen,
+  onToggle,
+  onHover,
+}: {
+  item: CardGridItem;
+  tileSize: CardGridData['tileSize'];
+  showLabel: boolean;
+  dimUnchecked: boolean;
+  done: boolean;
+  selected: boolean;
+  onOpen: () => void;
+  onToggle: () => void;
+  onHover: (info: { title: string; x: number; y: number } | null) => void;
+}) {
+  const showText = showLabel && tileSize !== 'icon';
+  const showIconHoverTip = tileSize === 'icon' || !showLabel;
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      className={`sw-item-tile ${done ? 'is-tracked' : ''} ${dimUnchecked ? 'is-dimmed' : ''} ${selected ? 'is-selected' : ''}`}
+      onClick={onOpen}
+      onKeyDown={(e) => e.key === 'Enter' && onOpen()}
+      onMouseEnter={
+        showIconHoverTip
+          ? (e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              onHover({ title: item.title, x: r.left + r.width / 2, y: r.bottom + 6 });
+            }
+          : undefined
+      }
+      onMouseLeave={showIconHoverTip ? () => onHover(null) : undefined}
+    >
+      {item.badge && (
+        <span className={`sw-badge sw-tile-badge sw-badge-${item.badgeTone ?? 'gold'}`}>
+          {item.badge}
+        </span>
+      )}
+      <div className="sw-tile-art">
+        {item.imageUrl ? (
+          <img src={item.imageUrl} alt={item.title} className="sw-tile-thumb" loading="lazy" />
+        ) : (
+          <div className="sw-tile-thumb">
+            <WikiIcon name={item.icon || 'star'} size={tileSize === 'icon' ? 28 : 24} />
+          </div>
+        )}
+      </div>
+      {showText && <div className="sw-tile-name">{item.title}</div>}
+      {tileSize === 'wide' && showLabel && item.subtitle && (
+        <div className="sw-muted" style={{ textAlign: 'center', fontSize: 11.5 }}>{item.subtitle}</div>
+      )}
+      {item.trackable !== false && (
+        <button
+          type="button"
+          className={`sw-tile-check ${done ? 'is-done' : ''}`}
+          title={done ? 'Bỏ đánh dấu' : 'Đánh dấu đã có / xong'}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggle();
+          }}
+        >
+          <Check size={11} />
+        </button>
+      )}
+    </div>
+  );
+});
+
 function CardGridView({
   block,
   data,
+  editMode,
   filter,
   progress,
   selectedCardId,
   onToggleProgress,
   onSelectCard,
+  onAddItem,
 }: {
   block: WikiBlock;
   data: CardGridData;
+  editMode: boolean;
   filter: PageFilterState;
   progress: ProgressMap;
   selectedCardId: string | null;
   onToggleProgress: (key: string) => void;
   onSelectCard: (block: WikiBlock, item: CardGridItem) => void;
+  onAddItem?: (blockId: string) => void;
 }) {
+  const [tooltip, setTooltip] = useState<{ title: string; x: number; y: number } | null>(null);
   const allItems = data.items ?? [];
+  const tileSize = data.tileSize ?? 'icon';
+  const showLabel = data.showLabels ?? tileSize !== 'icon';
+  const dimUnchecked = Boolean(data.dimUnchecked);
+
   const filtered = useMemo(() => {
     const q = normalizeVi(filter.query);
     return allItems.filter((it) => {
-      if (q && !normalizeVi(`${it.title} ${it.subtitle} ${it.description} ${(it.tags ?? []).join(' ')}`).includes(q)) return false;
-      if (filter.tags.length > 0 && !filter.tags.every((t) => (it.tags ?? []).includes(t))) return false;
+      if (q) {
+        const customStr = Object.values(it.customFields ?? {}).join(' ');
+        const hay = `${it.title} ${it.subtitle} ${it.category ?? ''} ${it.setName ?? ''} ${it.rarity ?? ''} ${it.source ?? ''} ${it.description} ${(it.tags ?? []).join(' ')} ${customStr}`;
+        if (!normalizeVi(hay).includes(q)) return false;
+      }
+      if (filter.tags.length > 0 && !filter.tags.every((t) => (it.tags ?? []).includes(t) || it.category === t || it.rarity === t || it.setName === t)) {
+        return false;
+      }
       return true;
     });
   }, [allItems, filter.query, filter.tags]);
@@ -199,7 +297,9 @@ function CardGridView({
   const trackableItems = allItems.filter((it) => it.trackable !== false);
   const doneCount = trackableItems.filter((it) => Boolean(progress[`card:${block.id}:${it.id}`])).length;
 
-  if (allItems.length === 0) return <div className="sw-empty">Chưa có thẻ nào. Bật Chỉnh sửa để thêm thẻ.</div>;
+  if (allItems.length === 0 && !editMode) {
+    return <div className="sw-empty">Chưa có vật phẩm nào trong lưới này.</div>;
+  }
 
   return (
     <div>
@@ -211,55 +311,44 @@ function CardGridView({
           </div>
         </div>
       )}
-      {filtered.length === 0 ? (
-        <div className="sw-empty">Không có thẻ khớp bộ lọc hiện tại.</div>
+      {filtered.length === 0 && !editMode ? (
+        <div className="sw-empty">Không có vật phẩm khớp bộ lọc hiện tại.</div>
       ) : (
-        <div className={`sw-item-grid size-${data.tileSize ?? 'normal'}`}>
+        <div className={`sw-item-grid size-${tileSize}`}>
           {filtered.map((it) => {
             const pKey = `card:${block.id}:${it.id}`;
-            const done = Boolean(progress[pKey]);
-            const selected = selectedCardId === it.id;
             return (
-              <div
+              <CardTile
                 key={it.id}
-                role="button"
-                tabIndex={0}
-                className={`sw-item-tile ${done ? 'is-tracked' : ''} ${selected ? 'is-selected' : ''}`}
-                onClick={() => onSelectCard(block, it)}
-                onKeyDown={(e) => e.key === 'Enter' && onSelectCard(block, it)}
-              >
-                {it.badge && (
-                  <span className={`sw-badge sw-tile-badge sw-badge-${it.badgeTone ?? 'gold'}`}>
-                    {it.badge}
-                  </span>
-                )}
-                {it.imageUrl ? (
-                  <img src={it.imageUrl} alt={it.title} className="sw-tile-thumb" />
-                ) : (
-                  <div className="sw-tile-thumb">
-                    <WikiIcon name={it.icon || 'star'} size={24} />
-                  </div>
-                )}
-                <div className="sw-tile-name">{it.title}</div>
-                {data.tileSize === 'wide' && it.subtitle && (
-                  <div className="sw-muted" style={{ textAlign: 'center', fontSize: 11.5 }}>{it.subtitle}</div>
-                )}
-                {it.trackable !== false && (
-                  <button
-                    type="button"
-                    className={`sw-tile-check ${done ? 'is-done' : ''}`}
-                    title={done ? 'Bỏ đánh dấu' : 'Đánh dấu đã có / xong'}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onToggleProgress(pKey);
-                    }}
-                  >
-                    <Check size={12} />
-                  </button>
-                )}
-              </div>
+                item={it}
+                tileSize={tileSize}
+                showLabel={showLabel}
+                dimUnchecked={dimUnchecked}
+                done={Boolean(progress[pKey])}
+                selected={selectedCardId === it.id}
+                onOpen={() => onSelectCard(block, it)}
+                onToggle={() => onToggleProgress(pKey)}
+                onHover={setTooltip}
+              />
             );
           })}
+          {editMode && onAddItem && (
+            <button
+              type="button"
+              className="sw-item-tile sw-item-tile-add"
+              title="Thêm vật phẩm mới (mở trang nhập liệu riêng)"
+              onClick={() => onAddItem(block.id)}
+            >
+              <Plus size={20} />
+              {tileSize !== 'icon' && <span className="sw-tile-name">Thêm mới</span>}
+            </button>
+          )}
+        </div>
+      )}
+
+      {tooltip && (
+        <div className="sw-tile-tooltip" style={{ left: tooltip.x, top: tooltip.y }}>
+          {tooltip.title}
         </div>
       )}
     </div>

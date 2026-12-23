@@ -14,12 +14,15 @@ export const BLOCK_REGISTRY: BlockMeta[] = [
   {
     type: 'card-grid',
     label: 'Lưới thẻ (Card Grid)',
-    description: 'Kiểu Sky Planner: ô vuông bo góc, tick đánh dấu, click mở panel chi tiết bên phải.',
+    description: 'Kiểu Sky Planner: ô icon kính mờ gọn, tooltip tên khi rê chuột, click mở trang chi tiết riêng.',
     icon: 'layout-grid',
     defaultTitle: 'Danh sách mục',
     defaultColSpan: 2,
     createData: () => ({
-      tileSize: 'normal',
+      tileSize: 'icon',
+      showLabels: false,
+      dimUnchecked: false,
+      fieldSchema: [],
       items: [],
     }),
   },

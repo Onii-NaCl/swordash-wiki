@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Plus, Trash2, Upload } from 'lucide-react';
+import { ExternalLink, Plus, Settings2, Table2, Trash2, Upload } from 'lucide-react';
 import type {
   CalloutData,
   CardGridData,
-  CardGridItem,
   ChecklistData,
   CompareData,
+  CustomFieldDef,
   DataTableData,
   FilterBarData,
   GalleryData,
@@ -17,6 +17,7 @@ import type {
 } from '../../types/wiki';
 import { genId } from '../../lib/storage';
 import { uploadWikiImage } from '../../lib/wikiClient';
+import { SchemaModal } from './SchemaModal';
 
 export function BlockEditorPanel({
   block,
@@ -24,6 +25,8 @@ export function BlockEditorPanel({
   sessionToken,
   onSave,
   onCancel,
+  onOpenItemEditor,
+  onOpenBulkEditor,
   onToast,
 }: {
   block: WikiBlock;
@@ -31,6 +34,8 @@ export function BlockEditorPanel({
   sessionToken: string | null;
   onSave: (next: WikiBlock) => Promise<void>;
   onCancel: () => void;
+  onOpenItemEditor: (blockId: string, itemId: string | null) => void;
+  onOpenBulkEditor: () => void;
   onToast: (msg: string, isError?: boolean) => void;
 }) {
   const [title, setTitle] = useState(block.title);
@@ -78,9 +83,11 @@ export function BlockEditorPanel({
       )}
       {block.type === 'card-grid' && (
         <CardGridEditor
+          blockId={block.id}
+          blockTitle={title || 'Lưới thẻ'}
           data={data as unknown as CardGridData}
-          sessionToken={sessionToken}
-          onToast={onToast}
+          onOpenItemEditor={onOpenItemEditor}
+          onOpenBulkEditor={onOpenBulkEditor}
           onChange={(d) => setData(d as unknown as Record<string, unknown>)}
         />
       )}
@@ -226,121 +233,114 @@ function NavTilesEditor({ data, pages, onChange }: { data: NavTilesData; pages: 
 }
 
 function CardGridEditor({
+  blockId,
+  blockTitle,
   data,
-  sessionToken,
-  onToast,
+  onOpenItemEditor,
+  onOpenBulkEditor,
   onChange,
 }: {
+  blockId: string;
+  blockTitle: string;
   data: CardGridData;
-  sessionToken: string | null;
-  onToast: (m: string, isErr?: boolean) => void;
+  onOpenItemEditor: (blockId: string, itemId: string | null) => void;
+  onOpenBulkEditor: () => void;
   onChange: (d: CardGridData) => void;
 }) {
   const items = data.items ?? [];
-  const [uploadingId, setUploadingId] = useState<string | null>(null);
+  const schema = data.fieldSchema ?? [];
+  const [showSchema, setShowSchema] = useState(false);
 
-  const patchItem = (id: string, patch: Partial<CardGridItem>) => {
-    onChange({ ...data, items: items.map((x) => x.id === id ? { ...x, ...patch } : x) });
-  };
-
-  const handleUpload = async (id: string, file: File) => {
-    if (!sessionToken) {
-      onToast('Cần đăng nhập mã để tải ảnh lên Storage.', true);
-      return;
-    }
-    setUploadingId(id);
-    try {
-      const res = await uploadWikiImage(sessionToken, file);
-      patchItem(id, { imageUrl: res.url });
-      onToast('Đã tải ảnh lên Storage.');
-    } catch (e) {
-      onToast((e as Error).message, true);
-    } finally {
-      setUploadingId(null);
-    }
+  const handleSaveSchema = async (nextSchema: CustomFieldDef[]) => {
+    onChange({ ...data, fieldSchema: nextSchema });
   };
 
   return (
     <>
       <div className="sw-field">
-        <label className="sw-label">Cỡ ô thẻ</label>
-        <select className="sw-select" value={data.tileSize ?? 'normal'} onChange={(e) => onChange({ ...data, tileSize: e.target.value as CardGridData['tileSize'] })}>
-          <option value="compact">Nhỏ gọn (kiểu lưới icon Sky Planner)</option>
-          <option value="normal">Vừa</option>
-          <option value="wide">Rộng (hiện phụ đề)</option>
+        <label className="sw-label">Cỡ ô hiển thị</label>
+        <select
+          className="sw-select"
+          value={data.tileSize ?? 'icon'}
+          onChange={(e) => onChange({ ...data, tileSize: e.target.value as CardGridData['tileSize'] })}
+        >
+          <option value="icon">Ô icon gọn 68×68 (giống Sky Planner)</option>
+          <option value="compact">Nhỏ gọn 92px</option>
+          <option value="normal">Vừa 126px</option>
+          <option value="wide">Rộng 204px (có phụ đề)</option>
         </select>
       </div>
 
-      <div className="sw-between" style={{ marginBottom: 8 }}>
-        <label className="sw-label" style={{ margin: 0 }}>Danh sách thẻ ({items.length})</label>
-        <button
-          type="button"
-          className="sw-btn sw-btn-sm"
-          onClick={() => onChange({
-            ...data,
-            items: [...items, { id: genId('card'), title: 'Thẻ mới', subtitle: '', icon: 'sword', tags: [], description: '', stats: [], trackable: true }],
-          })}
-        >
-          <Plus size={13} /> Thêm thẻ
+      <label className="sw-row" style={{ fontSize: 13, marginBottom: 8 }}>
+        <input
+          type="checkbox"
+          checked={data.showLabels ?? (data.tileSize !== 'icon')}
+          onChange={(e) => onChange({ ...data, showLabels: e.target.checked })}
+        />
+        Hiện tên dưới icon (không áp dụng cỡ ô icon 68px)
+      </label>
+
+      <label className="sw-row" style={{ fontSize: 13, marginBottom: 14 }}>
+        <input
+          type="checkbox"
+          checked={Boolean(data.dimUnchecked)}
+          onChange={(e) => onChange({ ...data, dimUnchecked: e.target.checked })}
+        />
+        Làm mờ nhẹ ô chưa đánh dấu (kiểu Sky Planner)
+      </label>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
+        <button type="button" className="sw-btn sw-btn-primary" onClick={() => onOpenItemEditor(blockId, null)}>
+          <Plus size={14} /> Thêm vật phẩm mới (mở trang sửa riêng)
+        </button>
+        <button type="button" className="sw-btn" onClick={() => setShowSchema(true)}>
+          <Settings2 size={14} /> Tùy chỉnh trường / Schema ({schema.length})
+        </button>
+        <button type="button" className="sw-btn" onClick={onOpenBulkEditor}>
+          <Table2 size={14} /> Mở Bulk Editor (dán TSV / sửa hàng loạt)
         </button>
       </div>
 
-      {items.map((it, idx) => (
-        <div key={it.id} style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 10, marginBottom: 10 }}>
-          <div className="sw-between" style={{ marginBottom: 6 }}>
-            <strong style={{ fontSize: 12.5 }}>Thẻ #{idx + 1}</strong>
-            <button type="button" className="sw-btn sw-btn-danger sw-btn-sm" onClick={() => onChange({ ...data, items: items.filter((x) => x.id !== it.id) })}>
-              <Trash2 size={12} />
-            </button>
-          </div>
-          <input className="sw-input" style={{ marginBottom: 6 }} placeholder="Tên thẻ" value={it.title} onChange={(e) => patchItem(it.id, { title: e.target.value })} />
-          <input className="sw-input" style={{ marginBottom: 6 }} placeholder="Phụ đề ngắn" value={it.subtitle} onChange={(e) => patchItem(it.id, { subtitle: e.target.value })} />
-          <div className="sw-row" style={{ marginBottom: 6 }}>
-            <input className="sw-input" style={{ flex: 1 }} placeholder="Huy hiệu góc (VD: S-tier)" value={it.badge ?? ''} onChange={(e) => patchItem(it.id, { badge: e.target.value })} />
-            <select className="sw-select" style={{ width: 110 }} value={it.badgeTone ?? 'gold'} onChange={(e) => patchItem(it.id, { badgeTone: e.target.value as CardGridItem['badgeTone'] })}>
-              <option value="gold">Vàng</option>
-              <option value="teal">Xanh ngọc</option>
-              <option value="sage">Xanh lá</option>
-              <option value="red">Đỏ</option>
-              <option value="brown">Nâu</option>
-            </select>
-          </div>
-          <div className="sw-row" style={{ marginBottom: 6 }}>
-            <input className="sw-input" style={{ flex: 1 }} placeholder="URL ảnh (hoặc bấm Tải ảnh)" value={it.imageUrl ?? ''} onChange={(e) => patchItem(it.id, { imageUrl: e.target.value })} />
-            <label className="sw-btn sw-btn-sm" style={{ cursor: 'pointer' }}>
-              <Upload size={12} /> {uploadingId === it.id ? '...' : 'Tải'}
-              <input type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && void handleUpload(it.id, e.target.files[0])} />
-            </label>
-          </div>
-          <input
-            className="sw-input"
-            style={{ marginBottom: 6 }}
-            placeholder="Tags lọc (cách nhau dấu phẩy)"
-            value={(it.tags ?? []).join(', ')}
-            onChange={(e) => patchItem(it.id, { tags: e.target.value.split(',').map((s) => s.trim()).filter(Boolean) })}
-          />
-          <textarea
-            className="sw-textarea"
-            style={{ minHeight: 68, marginBottom: 6 }}
-            placeholder="Mô tả chi tiết (hiển thị trong panel bên phải)"
-            value={it.description}
-            onChange={(e) => patchItem(it.id, { description: e.target.value })}
-          />
-          <textarea
-            className="sw-textarea"
-            style={{ minHeight: 56, fontFamily: 'var(--font-mono)', fontSize: 11.5 }}
-            placeholder="Thông số (mỗi dòng dạng Nhãn: Giá trị)"
-            value={(it.stats ?? []).map((s) => `${s.label}: ${s.value}`).join('\n')}
-            onChange={(e) => patchItem(it.id, {
-              stats: e.target.value.split('\n').map((ln) => {
-                const i = ln.indexOf(':');
-                if (i < 0) return null;
-                return { label: ln.slice(0, i).trim(), value: ln.slice(i + 1).trim() };
-              }).filter((x): x is { label: string; value: string } => Boolean(x && x.label)),
-            })}
-          />
-        </div>
-      ))}
+      <div className="sw-label">Danh sách nhanh ({items.length} vật phẩm)</div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 5, maxHeight: 260, overflowY: 'auto' }}>
+        {items.length === 0 ? (
+          <div className="sw-muted">Chưa có vật phẩm nào. Bấm "+ Thêm vật phẩm mới" ở trên.</div>
+        ) : (
+          items.map((it) => (
+            <div
+              key={it.id}
+              className="sw-between"
+              style={{ padding: '6px 8px', borderRadius: 8, background: 'var(--surface-tile)', border: '1px solid var(--border)' }}
+            >
+              <span style={{ fontSize: 12.5, fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 190 }}>
+                {it.title}
+              </span>
+              <div className="sw-row" style={{ gap: 4 }}>
+                <button type="button" className="sw-btn sw-btn-icon sw-btn-sm" title="Sửa chi tiết" onClick={() => onOpenItemEditor(blockId, it.id)}>
+                  <ExternalLink size={12} />
+                </button>
+                <button
+                  type="button"
+                  className="sw-btn sw-btn-danger sw-btn-icon sw-btn-sm"
+                  title="Xóa"
+                  onClick={() => onChange({ ...data, items: items.filter((x) => x.id !== it.id) })}
+                >
+                  <Trash2 size={12} />
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {showSchema && (
+        <SchemaModal
+          blockTitle={blockTitle}
+          initialSchema={schema}
+          onClose={() => setShowSchema(false)}
+          onSave={handleSaveSchema}
+        />
+      )}
     </>
   );
 }

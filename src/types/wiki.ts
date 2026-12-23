@@ -106,10 +106,32 @@ export interface FilterBarData {
   tags: string[];
 }
 
+export type BadgeTone = 'gold' | 'brown' | 'red' | 'teal' | 'sage' | 'neutral';
+
+export type CustomFieldType = 'text' | 'number' | 'select' | 'badge' | 'url' | 'textarea';
+
+export interface CustomFieldDef {
+  id: string;
+  label: string;
+  type: CustomFieldType;
+  options?: string[];
+  showInHero?: boolean;
+  placeholder?: string;
+}
+
+export interface CardVariant {
+  id: string;
+  label: string;
+  tone?: BadgeTone;
+  summary: string;
+  detail?: string;
+}
+
 export interface CardStatRow {
   label: string;
   value: string;
 }
+
 export interface CardGridItem {
   id: string;
   title: string;
@@ -117,15 +139,26 @@ export interface CardGridItem {
   icon: string;
   imageUrl?: string;
   badge?: string;
-  badgeTone?: 'gold' | 'brown' | 'red' | 'teal' | 'sage' | 'neutral';
+  badgeTone?: BadgeTone;
   tags: string[];
+  category?: string;
+  setName?: string;
+  rarity?: string;
+  source?: string;
   description: string; // markdown
+  notes?: string;      // markdown
   stats: CardStatRow[];
+  variants?: CardVariant[];
+  customFields?: Record<string, string>;
   linkUrl?: string;
   trackable?: boolean;
 }
+
 export interface CardGridData {
-  tileSize: 'compact' | 'normal' | 'wide';
+  tileSize: 'icon' | 'compact' | 'normal' | 'wide';
+  showLabels?: boolean;
+  dimUnchecked?: boolean;
+  fieldSchema?: CustomFieldDef[];
   items: CardGridItem[];
 }
 

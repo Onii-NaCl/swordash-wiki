@@ -6,6 +6,22 @@ const K_FONT = 'sw_wiki_font';
 const K_SIDEBAR = 'sw_wiki_sidebar_collapsed';
 const K_SESSION = 'sw_wiki_session';
 const K_PROGRESS = 'sw_wiki_progress';
+const K_WALLPAPER = 'sw_wiki_wallpaper';
+
+export function loadWallpaper(): string {
+  try {
+    return localStorage.getItem(K_WALLPAPER) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function saveWallpaper(url: string) {
+  try {
+    if (!url.trim()) localStorage.removeItem(K_WALLPAPER);
+    else localStorage.setItem(K_WALLPAPER, url.trim());
+  } catch { /* ignore */ }
+}
 
 export function loadTheme(): ThemeId | null {
   try {

@@ -33,7 +33,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 - Vào **Cài đặt → Quyền chỉnh sửa** để nhập mã Quản trị viên hoặc mã Editor.
 - **Quản trị viên (Admin)** và **Người chỉnh sửa (Editor)** cùng có quyền sửa/kéo-thả trang, sidebar, 10 loại khối và tải ảnh lên Supabase Storage (`wiki-images`, giới hạn 5 MB/ảnh).
 - Chỉ **Admin** mới thấy khu vực **Quản lý mã cấp quyền** (tạo mã gắn tên người dùng, tự sinh/tự đặt mã, đặt thời hạn, thu hồi ngay lập tức, xóa mã), nhập JSON ghi đè và **Đặt lại toàn bộ Wiki** (có gõ xác nhận `RESET` + tự tải backup JSON).
-- Mọi thao tác ghi đi qua **5 Supabase Edge Functions** (`auth-code`, `mutate-wiki`, `manage-codes`, `upload-image`, `reset-wiki`); mã truy cập lưu dạng **PBKDF2-SHA256 + salt** trong `public.wiki_access_codes` (RLS khóa hoàn toàn quyền truy cập trực tiếp từ client).
+- Mọi thao tác ghi đều xác thực qua **5 Supabase Edge Functions** (`auth-code`, `mutate-wiki`, `manage-codes`, `upload-image`, `reset-wiki`). Mã truy cập chỉ được lưu dưới dạng **băm một chiều có salt** trên server (RLS khóa hoàn toàn quyền đọc/ghi trực tiếp từ trình duyệt).
 - Tùy chọn tăng cường bảo mật: vào **Supabase Dashboard → Edge Functions → Secrets** thêm `TOKEN_SIGNING_SECRET` (chuỗi ngẫu nhiên ≥ 32 ký tự) để tách khóa ký token khỏi `SUPABASE_SERVICE_ROLE_KEY`.
 
 ## Bộ 10 khối dựng sẵn (Drag & Drop)

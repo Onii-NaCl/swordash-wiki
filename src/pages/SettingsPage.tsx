@@ -53,11 +53,13 @@ export function SettingsPage({
   theme,
   blurOn,
   fontSize,
+  wallpaperUrl,
   settings,
   session,
   onChangeTheme,
   onChangeBlur,
   onChangeFontSize,
+  onChangeWallpaper,
   onUpdateSiteSettings,
   onLogin,
   onLogout,
@@ -70,11 +72,13 @@ export function SettingsPage({
   theme: ThemeId;
   blurOn: boolean;
   fontSize: 'sm' | 'md' | 'lg';
+  wallpaperUrl: string;
   settings: WikiSettings;
   session: SessionInfo | null;
   onChangeTheme: (t: ThemeId) => void;
   onChangeBlur: (on: boolean) => void;
   onChangeFontSize: (sz: 'sm' | 'md' | 'lg') => void;
+  onChangeWallpaper: (url: string) => void;
   onUpdateSiteSettings: (next: Partial<WikiSettings>) => Promise<void>;
   onLogin: (code: string) => Promise<void>;
   onLogout: () => void;
@@ -85,6 +89,7 @@ export function SettingsPage({
   onToast: (msg: string, isErr?: boolean) => void;
 }) {
   const [codeInput, setCodeInput] = useState('');
+  const [wallInput, setWallInput] = useState(wallpaperUrl);
   const [loggingIn, setLoggingIn] = useState(false);
 
   // Admin code manager
@@ -253,7 +258,7 @@ export function SettingsPage({
               );
             })}
           </div>
-          <div className="sw-row" style={{ gap: 18 }}>
+          <div className="sw-row" style={{ gap: 18, marginBottom: 14 }}>
             <label className="sw-row" style={{ fontSize: 13 }}>
               <input type="checkbox" checked={blurOn} onChange={(e) => onChangeBlur(e.target.checked)} />
               <span>Bật hiệu ứng kính mờ (Glass Blur)</span>
@@ -266,6 +271,33 @@ export function SettingsPage({
                 </button>
               ))}
             </div>
+          </div>
+
+          <div className="sw-row" style={{ alignItems: 'flex-end' }}>
+            <div style={{ flex: 1, minWidth: 220 }}>
+              <label className="sw-label">Ảnh nền tùy chỉnh (lưu riêng máy bạn — để trống dùng nền mặc định)</label>
+              <input
+                className="sw-input"
+                value={wallInput}
+                onChange={(e) => setWallInput(e.target.value)}
+                placeholder="https://... (PNG / JPG / WebP)"
+              />
+            </div>
+            <button type="button" className="sw-btn sw-btn-sm" onClick={() => onChangeWallpaper(wallInput.trim())}>
+              Áp ảnh nền
+            </button>
+            {wallpaperUrl && (
+              <button
+                type="button"
+                className="sw-btn sw-btn-sm"
+                onClick={() => {
+                  setWallInput('');
+                  onChangeWallpaper('');
+                }}
+              >
+                Bỏ ảnh nền
+              </button>
+            )}
           </div>
         </section>
 

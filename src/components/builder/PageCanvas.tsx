@@ -29,6 +29,7 @@ function SortableBlockCard({
   selectedCardId,
   onToggleProgress,
   onSelectCard,
+  onAddItem,
   onNavigatePage,
   onEdit,
   onDuplicate,
@@ -42,6 +43,7 @@ function SortableBlockCard({
   selectedCardId: string | null;
   onToggleProgress: (k: string) => void;
   onSelectCard: (b: WikiBlock, it: CardGridItem) => void;
+  onAddItem: (blockId: string) => void;
   onNavigatePage: (id: string) => void;
   onEdit: (b: WikiBlock) => void;
   onDuplicate: (b: WikiBlock) => void;
@@ -75,6 +77,11 @@ function SortableBlockCard({
           </h2>
           {editMode && (
             <div className="sw-block-tools">
+              {block.type === 'card-grid' && (
+                <button type="button" className="sw-btn sw-btn-primary sw-btn-sm" onClick={() => onAddItem(block.id)}>
+                  <Plus size={12} /> Thêm vật phẩm
+                </button>
+              )}
               <button type="button" className="sw-btn sw-btn-sm" onClick={() => onEdit(block)}><Pencil size={12} /> Sửa</button>
               <button type="button" className="sw-btn sw-btn-icon sw-btn-sm" title="Nhân bản" onClick={() => onDuplicate(block)}><Copy size={12} /></button>
               <button type="button" className="sw-btn sw-btn-danger sw-btn-icon sw-btn-sm" title="Xóa khối" onClick={() => onDelete(block)}><Trash2 size={12} /></button>
@@ -84,11 +91,13 @@ function SortableBlockCard({
       )}
       <BlockRenderer
         block={block}
+        editMode={editMode}
         filter={filter}
         progress={progress}
         selectedCardId={selectedCardId}
         onToggleProgress={onToggleProgress}
         onSelectCard={onSelectCard}
+        onAddItem={onAddItem}
         onNavigatePage={onNavigatePage}
         renderChildTab={renderChildTab}
       />
@@ -104,6 +113,7 @@ export function PageCanvas({
   selectedCardId,
   onToggleProgress,
   onSelectCard,
+  onAddItem,
   onNavigatePage,
   onAddBlock,
   onEditBlock,
@@ -118,6 +128,7 @@ export function PageCanvas({
   selectedCardId: string | null;
   onToggleProgress: (k: string) => void;
   onSelectCard: (b: WikiBlock, it: CardGridItem) => void;
+  onAddItem: (blockId: string) => void;
   onNavigatePage: (id: string) => void;
   onAddBlock: (parentBlockId: string | null, tabKey: string | null) => void;
   onEditBlock: (b: WikiBlock) => void;
@@ -180,11 +191,13 @@ export function PageCanvas({
             )}
             <BlockRenderer
               block={cb}
+              editMode={editMode}
               filter={filter}
               progress={progress}
               selectedCardId={selectedCardId}
               onToggleProgress={onToggleProgress}
               onSelectCard={onSelectCard}
+              onAddItem={onAddItem}
               onNavigatePage={onNavigatePage}
             />
           </div>
@@ -269,6 +282,7 @@ export function PageCanvas({
                       selectedCardId={selectedCardId}
                       onToggleProgress={onToggleProgress}
                       onSelectCard={onSelectCard}
+                      onAddItem={onAddItem}
                       onNavigatePage={onNavigatePage}
                       onEdit={onEditBlock}
                       onDuplicate={onDuplicateBlock}

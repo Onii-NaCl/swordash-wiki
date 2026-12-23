@@ -25,6 +25,7 @@ import {
   Pencil,
   Plus,
   Settings,
+  Table2,
   Trash2,
 } from 'lucide-react';
 import type { WikiPage } from '../../types/wiki';
@@ -91,12 +92,15 @@ export function PrimarySidebar({
   pages,
   activePageId,
   isSettingsActive,
+  isBulkActive,
+  canEdit,
   collapsed,
   mobileOpen,
   editMode,
   onToggleCollapse,
   onCloseMobile,
   onSelectPage,
+  onOpenBulkEditor,
   onOpenSettings,
   onAddPage,
   onEditPage,
@@ -108,12 +112,15 @@ export function PrimarySidebar({
   pages: WikiPage[];
   activePageId: string;
   isSettingsActive: boolean;
+  isBulkActive: boolean;
+  canEdit: boolean;
   collapsed: boolean;
   mobileOpen: boolean;
   editMode: boolean;
   onToggleCollapse: () => void;
   onCloseMobile: () => void;
   onSelectPage: (id: string) => void;
+  onOpenBulkEditor: () => void;
   onOpenSettings: () => void;
   onAddPage: () => void;
   onEditPage: (page: WikiPage) => void;
@@ -248,6 +255,18 @@ export function PrimarySidebar({
         </div>
 
         <div className="sw-sidebar-footer">
+          {canEdit && (
+            <button
+              type="button"
+              className={`sw-nav-item ${isBulkActive ? 'is-active' : ''}`}
+              onClick={() => { onOpenBulkEditor(); onCloseMobile(); }}
+              title={collapsed ? 'Sửa hàng loạt' : undefined}
+              style={collapsed ? { justifyContent: 'center', padding: '9px 0' } : undefined}
+            >
+              <Table2 size={17} />
+              {!collapsed && <span className="sw-nav-label">Sửa hàng loạt</span>}
+            </button>
+          )}
           <button
             type="button"
             className={`sw-nav-item ${isSettingsActive ? 'is-active' : ''}`}
