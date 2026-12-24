@@ -87,7 +87,7 @@ export function GlobalSearchModal({
             autoFocus
             className="sw-input"
             style={{ flex: 1 }}
-            placeholder="Tìm trang, thẻ, bảng dữ liệu, ghi chú... (Esc để đóng)"
+            placeholder="Tìm trang, thẻ, bảng dữ liệu, ghi chú..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {

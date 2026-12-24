@@ -13,7 +13,7 @@ export interface BlockMeta {
 export const BLOCK_REGISTRY: BlockMeta[] = [
   {
     type: 'card-grid',
-    label: 'Lưới thẻ (Card Grid)',
+    label: 'Lưới thẻ',
     description: 'Ô icon kính mờ gọn, tooltip tên khi rê chuột, click mở trang chi tiết riêng.',
     icon: 'layout-grid',
     defaultTitle: 'Danh sách mục',
@@ -28,7 +28,7 @@ export const BLOCK_REGISTRY: BlockMeta[] = [
   },
   {
     type: 'data-table',
-    label: 'Bảng dữ liệu (Table)',
+    label: 'Bảng dữ liệu',
     description: 'Tự tạo cột, lọc/sắp xếp, hỗ trợ dán nhanh TSV/CSV từ Google Sheet.',
     icon: 'table',
     defaultTitle: 'Bảng thông số',
@@ -45,7 +45,7 @@ export const BLOCK_REGISTRY: BlockMeta[] = [
   },
   {
     type: 'nav-tiles',
-    label: 'Ô điều hướng (Nav Tiles)',
+    label: 'Ô điều hướng',
     description: 'Lưới nút lớn có icon + tiêu đề + mô tả dẫn sang mục khác hoặc link ngoài.',
     icon: 'compass',
     defaultTitle: 'Điều hướng nhanh',
@@ -69,7 +69,7 @@ export const BLOCK_REGISTRY: BlockMeta[] = [
   },
   {
     type: 'markdown',
-    label: 'Văn bản / Ghi chú (Markdown)',
+    label: 'Văn bản / Ghi chú',
     description: 'Hỗ trợ tiêu đề, in đậm, danh sách, bảng, link và ảnh.',
     icon: 'book',
     defaultTitle: 'Ghi chú',
@@ -91,7 +91,7 @@ export const BLOCK_REGISTRY: BlockMeta[] = [
   },
   {
     type: 'tabs-accordion',
-    label: 'Tabs / Accordion (lồng khối)',
+    label: 'Tabs / Accordion',
     description: 'Gom gọn nội dung thành nhiều tab hoặc mục đóng/mở, bên trong thêm khối con thoải mái.',
     icon: 'layers',
     defaultTitle: 'Nhóm mục',
@@ -106,7 +106,7 @@ export const BLOCK_REGISTRY: BlockMeta[] = [
   },
   {
     type: 'gallery',
-    label: 'Thư viện hình ảnh (Gallery)',
+    label: 'Thư viện hình ảnh',
     description: 'Tải ảnh trực tiếp lên Supabase Storage hoặc dán URL, bấm để phóng to.',
     icon: 'image',
     defaultTitle: 'Hình ảnh',
@@ -131,7 +131,7 @@ export const BLOCK_REGISTRY: BlockMeta[] = [
   },
   {
     type: 'callout',
-    label: 'Hộp ghi chú nổi bật (Callout)',
+    label: 'Hộp ghi chú nổi bật',
     description: 'Khối Thông tin / Mẹo / Cảnh báo / Quan trọng.',
     icon: 'info',
     defaultTitle: 'Lưu ý',
@@ -166,7 +166,7 @@ export const BLOCK_REGISTRY: BlockMeta[] = [
   },
   {
     type: 'pet-model',
-    label: 'Model Pet (UI & Spine 4.1)',
+    label: 'Model Pet',
     description: 'Hiển thị toàn bộ 11 Pet: model Spine 4.1 cử động cho Hệ A (1–5) & icon Drone/UI Hệ B (6–11).',
     icon: 'paw-print',
     defaultTitle: 'Thư viện Pet & Model',

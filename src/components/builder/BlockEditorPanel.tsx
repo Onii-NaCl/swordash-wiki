@@ -160,10 +160,10 @@ function CalloutEditor({ data, onChange }: { data: CalloutData; onChange: (d: Ca
       <div className="sw-field">
         <label className="sw-label">Kiểu hộp</label>
         <select className="sw-select" value={data.variant ?? 'tip'} onChange={(e) => onChange({ ...data, variant: e.target.value as CalloutData['variant'] })}>
-          <option value="info">Thông tin (Info)</option>
-          <option value="tip">Mẹo (Tip)</option>
-          <option value="warning">Lưu ý (Warning)</option>
-          <option value="important">Quan trọng (Important)</option>
+          <option value="info">Thông tin</option>
+          <option value="tip">Mẹo</option>
+          <option value="warning">Lưu ý</option>
+          <option value="important">Quan trọng</option>
         </select>
       </div>
       <div className="sw-field">
@@ -525,10 +525,10 @@ function GalleryEditor({
       <div className="sw-field">
         <label className="sw-label">Số cột</label>
         <select className="sw-select" value={data.columns ?? 3} onChange={(e) => onChange({ ...data, columns: Number(e.target.value) as 1 | 2 | 3 | 4 })}>
-          <option value={1}>1 cột (1 ảnh minh họa Full khung)</option>
-          <option value={2}>2 cột (cố định)</option>
-          <option value={3}>3 cột (cố định)</option>
-          <option value={4}>4 cột (cố định)</option>
+          <option value={1}>1 cột (Ảnh minh họa Full khung)</option>
+          <option value={2}>2 cột</option>
+          <option value={3}>3 cột</option>
+          <option value={4}>4 cột</option>
         </select>
       </div>
       <div className="sw-row" style={{ marginBottom: 10 }}>
@@ -624,8 +624,8 @@ function CharacterModelEditor({
           value={data.layoutMode ?? 'wardrobe'}
           onChange={(e) => onChange({ ...data, layoutMode: e.target.value as 'wardrobe' | 'compact' })}
         >
-          <option value="wardrobe">Tủ đồ đầy đủ (Sân khấu + Lưới Skin/Vũ khí)</option>
-          <option value="compact">Thu gọn (Sân khấu + Dropdown nhanh)</option>
+          <option value="wardrobe">Tủ đồ đầy đủ</option>
+          <option value="compact">Thu gọn</option>
         </select>
       </div>
 
@@ -689,7 +689,7 @@ function CharacterModelEditor({
         </label>
         <label className="sw-check-row">
           <input type="checkbox" checked={data.showControlsByDefault !== false} onChange={(e) => onChange({ ...data, showControlsByDefault: e.target.checked })} />
-          <span>Mặc định hiện thanh tốc độ &amp; điều khiển (Phát, 0.5×–1.5×, Lật, Zoom)</span>
+          <span>Mặc định hiện thanh tốc độ &amp; điều khiển</span>
         </label>
         <label className="sw-check-row">
           <input type="checkbox" checked={data.showPickerByDefault !== false} onChange={(e) => onChange({ ...data, showPickerByDefault: e.target.checked })} />
@@ -815,8 +815,8 @@ function PetModelEditor({
           value={data.layoutMode ?? 'wardrobe'}
           onChange={(e) => onChange({ ...data, layoutMode: e.target.value as 'wardrobe' | 'compact' })}
         >
-          <option value="wardrobe">Đầy đủ (Sân khấu Pet + Lưới icon &amp; Animation)</option>
-          <option value="compact">Thu gọn (Sân khấu Pet + Dropdown nhanh)</option>
+          <option value="wardrobe">Đầy đủ (Lưới icon &amp; Animation)</option>
+          <option value="compact">Thu gọn (Dropdown nhanh)</option>
         </select>
       </div>
 
@@ -866,7 +866,7 @@ function PetModelEditor({
         </label>
         <label className="sw-check-row">
           <input type="checkbox" checked={data.showControlsByDefault !== false} onChange={(e) => onChange({ ...data, showControlsByDefault: e.target.checked })} />
-          <span>Mặc định hiện thanh tốc độ &amp; điều khiển (Phát, 0.5×–1.5×, Lật, Zoom)</span>
+          <span>Mặc định hiện thanh tốc độ &amp; điều khiển</span>
         </label>
         <label className="sw-check-row">
           <input type="checkbox" checked={data.showPickerByDefault !== false} onChange={(e) => onChange({ ...data, showPickerByDefault: e.target.checked })} />

@@ -276,7 +276,7 @@ export function SettingsPage({
         {/* 1. Theme */}
         <section className="sw-block-wrap">
           <div className="sw-block-header">
-            <h2 className="sw-block-title"><Palette size={17} /> Giao diện & Chủ đề (Theme)</h2>
+            <h2 className="sw-block-title"><Palette size={17} /> Giao diện & Chủ đề</h2>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(195px, 1fr))', gap: 10, marginBottom: 14 }}>
             {THEME_OPTIONS.map((t) => {
@@ -311,7 +311,7 @@ export function SettingsPage({
           <div className="sw-row" style={{ gap: 18, marginBottom: 14 }}>
             <label className="sw-row" style={{ fontSize: 13 }}>
               <input type="checkbox" checked={blurOn} onChange={(e) => onChangeBlur(e.target.checked)} />
-              <span>Bật hiệu ứng kính mờ (Glass Blur)</span>
+              <span>Bật hiệu ứng kính mờ</span>
             </label>
             <div className="sw-row">
               <span className="sw-muted">Cỡ chữ:</span>

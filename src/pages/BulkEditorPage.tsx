@@ -170,7 +170,7 @@ export function BulkEditorPage({
       <div className="sw-page-hero" style={{ marginBottom: 0 }}>
         <div>
           <h1 className="sw-page-title">Quản lý & Sửa hàng loạt</h1>
-          <p className="sw-page-subtitle">Lọc vật phẩm thiếu ảnh/mô tả (giống editor-todo), sửa nhanh dạng bảng & dán TSV từ Google Sheet</p>
+          <p className="sw-page-subtitle">Lọc vật phẩm thiếu ảnh/mô tả, sửa nhanh dạng bảng & dán TSV từ Google Sheet</p>
         </div>
         {activeBlock && (
           <div className="sw-row">
@@ -189,7 +189,7 @@ export function BulkEditorPage({
 
       {cardBlocks.length === 0 ? (
         <div className="sw-glass-card sw-empty">
-          Chưa có khối <strong>Lưới thẻ (Card Grid)</strong> nào trong wiki. Hãy thêm ít nhất 1 khối ở trang Trang bị / Thẻ T.C.O / Pet trước.
+          Chưa có khối <strong>Lưới thẻ</strong> nào trong wiki. Hãy thêm ít nhất 1 khối ở trang Trang bị / Thẻ T.C.O / Pet trước.
         </div>
       ) : (
         <>

@@ -748,8 +748,8 @@ export default function App() {
           </div>
 
           <div className="sw-topbar-right">
-            <button type="button" className="sw-btn sw-btn-sm" onClick={() => setSearchOpen(true)} title="Tìm kiếm (Ctrl+K)">
-              <Search size={14} /> <span className="sw-search-label">Tìm (Ctrl+K)</span>
+            <button type="button" className="sw-btn sw-btn-sm" onClick={() => setSearchOpen(true)} title="Tìm kiếm">
+              <Search size={14} /> <span className="sw-search-label">Tìm kiếm</span>
             </button>
 
             {canEdit && route.kind === 'page' && (

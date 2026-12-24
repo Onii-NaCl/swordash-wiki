@@ -62,7 +62,7 @@ export function SchemaModal({
       <div className="sw-modal" onClick={(e) => e.stopPropagation()} style={{ width: 'min(760px, 100%)' }}>
         <div className="sw-between" style={{ marginBottom: 12 }}>
           <div>
-            <h3 style={{ margin: 0 }}>Tùy chỉnh trường thông tin (Schema)</h3>
+            <h3 style={{ margin: 0 }}>Tùy chỉnh trường thông tin</h3>
             <div className="sw-muted">Áp dụng cho khối: <strong>{blockTitle}</strong></div>
           </div>
           <button type="button" className="sw-btn sw-btn-icon" onClick={onClose}><X size={16} /></button>

@@ -213,7 +213,7 @@ export function ItemEditorPage({
             <input className="sw-input" value={draft.source ?? ''} onChange={(e) => patch({ source: e.target.value })} placeholder="VD: Màn 3 / Rương S / Mã ASUNA" />
           </div>
           <div>
-            <label className="sw-label">Huy hiệu góc trên ô (Badge)</label>
+            <label className="sw-label">Huy hiệu góc trên ô</label>
             <div className="sw-row">
               <input className="sw-input" style={{ flex: 1 }} value={draft.badge ?? ''} onChange={(e) => patch({ badge: e.target.value })} placeholder="VD: S, HOT, NEW" />
               <select className="sw-select" style={{ width: 112 }} value={draft.badgeTone ?? 'gold'} onChange={(e) => patch({ badgeTone: e.target.value as BadgeTone })}>
