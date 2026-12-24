@@ -20,6 +20,12 @@ import type {
   WikiPage,
 } from '../../types/wiki';
 import { genId } from '../../lib/storage';
+import {
+  mergeCardItems,
+  mergeGalleryItems,
+  parseCardItemsJson,
+  parseGalleryItemsJson,
+} from '../../lib/jsonImport';
 import { uploadWikiImage } from '../../lib/wikiClient';
 import { SchemaModal } from './SchemaModal';
 import { loadHero01Manifest, type Hero01Manifest } from '../blocks/CharacterModelBlock';
@@ -95,6 +101,7 @@ export function BlockEditorPanel({
           data={data as unknown as CardGridData}
           onOpenItemEditor={onOpenItemEditor}
           onOpenBulkEditor={onOpenBulkEditor}
+          onToast={onToast}
           onChange={(d) => setData(d as unknown as Record<string, unknown>)}
         />
       )}
@@ -263,6 +270,7 @@ function CardGridEditor({
   data,
   onOpenItemEditor,
   onOpenBulkEditor,
+  onToast,
   onChange,
 }: {
   blockId: string;
@@ -270,6 +278,7 @@ function CardGridEditor({
   data: CardGridData;
   onOpenItemEditor: (blockId: string, itemId: string | null) => void;
   onOpenBulkEditor: () => void;
+  onToast: (msg: string, isErr?: boolean) => void;
   onChange: (d: CardGridData) => void;
 }) {
   const items = data.items ?? [];
@@ -278,6 +287,22 @@ function CardGridEditor({
 
   const handleSaveSchema = async (nextSchema: CustomFieldDef[]) => {
     onChange({ ...data, fieldSchema: nextSchema });
+  };
+
+  const handleImportJson = async (file: File) => {
+    try {
+      const text = await file.text();
+      const incoming = parseCardItemsJson(text);
+      const { merged, added, skipped } = mergeCardItems(items, incoming);
+      if (added === 0) {
+        onToast(`Không có mục mới nào được thêm (đã bỏ qua ${skipped} mục trùng).`);
+        return;
+      }
+      onChange({ ...data, items: merged });
+      onToast(`Đã thêm ${added} mục (bỏ qua ${skipped} mục trùng). Bấm "Lưu khối" để áp dụng.`);
+    } catch (err) {
+      onToast(`Lỗi nhập JSON: ${(err as Error).message}`, true);
+    }
   };
 
   return (
@@ -318,6 +343,19 @@ function CardGridEditor({
         <button type="button" className="sw-btn sw-btn-primary" onClick={() => onOpenItemEditor(blockId, null)}>
           <Plus size={14} /> Thêm vật phẩm mới (mở trang sửa riêng)
         </button>
+        <label className="sw-btn" style={{ cursor: 'pointer', justifyContent: 'center' }}>
+          <Upload size={14} /> Nhập JSON (thêm/gộp)
+          <input
+            type="file"
+            accept=".json,application/json"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (f) void handleImportJson(f);
+            }}
+          />
+        </label>
         <button type="button" className="sw-btn" onClick={() => setShowSchema(true)}>
           <Settings2 size={14} /> Tùy chỉnh trường / Schema ({schema.length})
         </button>
@@ -528,6 +566,22 @@ export function GalleryEditor({
     }
   };
 
+  const handleImportJson = async (file: File) => {
+    try {
+      const text = await file.text();
+      const incoming = parseGalleryItemsJson(text);
+      const { merged, added, skipped } = mergeGalleryItems(items, incoming);
+      if (added === 0) {
+        onToast(`Không có ảnh mới nào được thêm (đã bỏ qua ${skipped} ảnh trùng).`);
+        return;
+      }
+      onChange({ ...data, items: merged });
+      onToast(`Đã thêm ${added} ảnh (bỏ qua ${skipped} ảnh trùng). Bấm "Lưu khối" để áp dụng.`);
+    } catch (err) {
+      onToast(`Lỗi nhập JSON: ${(err as Error).message}`, true);
+    }
+  };
+
   return (
     <>
       <div className="sw-field">
@@ -539,10 +593,23 @@ export function GalleryEditor({
           <option value={4}>4 cột</option>
         </select>
       </div>
-      <div className="sw-row" style={{ marginBottom: 10 }}>
+      <div className="sw-row" style={{ marginBottom: 10, flexWrap: 'wrap' }}>
         <label className="sw-btn sw-btn-primary sw-btn-sm" style={{ cursor: 'pointer' }}>
           <Upload size={13} /> {uploading ? 'Đang tải...' : 'Tải ảnh lên'}
           <input type="file" accept="image/*" hidden onChange={(e) => e.target.files?.[0] && void handleUpload(e.target.files[0])} />
+        </label>
+        <label className="sw-btn sw-btn-sm" style={{ cursor: 'pointer' }}>
+          <Upload size={13} /> Nhập JSON (thêm/gộp)
+          <input
+            type="file"
+            accept=".json,application/json"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (f) void handleImportJson(f);
+            }}
+          />
         </label>
         <button type="button" className="sw-btn sw-btn-sm" onClick={() => onChange({ ...data, items: [...items, { id: genId('img'), url: '', caption: '' }] })}>
           <Plus size={13} /> Dán URL

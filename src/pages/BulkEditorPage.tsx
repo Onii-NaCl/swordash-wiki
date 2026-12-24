@@ -6,9 +6,11 @@ import {
   Plus,
   Save,
   Trash2,
+  Upload,
 } from 'lucide-react';
 import type { CardGridData, CardGridItem, WikiBlock, WikiPage } from '../types/wiki';
 import { genId, normalizeVi } from '../lib/storage';
+import { mergeCardItems, parseCardItemsJson } from '../lib/jsonImport';
 
 type AuditFilter = 'all' | 'no-image' | 'no-desc' | 'no-stats' | 'no-variants';
 
@@ -165,15 +167,45 @@ export function BulkEditorPage({
     URL.revokeObjectURL(url);
   };
 
+  const handleImportBlockJson = async (file: File) => {
+    if (!activeBlock) return;
+    try {
+      const text = await file.text();
+      const incoming = parseCardItemsJson(text);
+      const { merged, added, skipped } = mergeCardItems(items, incoming);
+      if (added === 0) {
+        onToast(`Không có mục mới nào được thêm (đã bỏ qua ${skipped} mục trùng).`);
+        return;
+      }
+      setBlockItems(activeBlock.id, merged);
+      onToast(`Đã thêm ${added} mục (bỏ qua ${skipped} mục trùng). Bấm "Lưu thay đổi" để đồng bộ.`);
+    } catch (err) {
+      onToast(`Lỗi nhập JSON: ${(err as Error).message}`, true);
+    }
+  };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div className="sw-page-hero" style={{ marginBottom: 0 }}>
         <div>
           <h1 className="sw-page-title">Quản lý & Sửa hàng loạt</h1>
-          <p className="sw-page-subtitle">Lọc vật phẩm thiếu ảnh/mô tả, sửa nhanh dạng bảng & dán TSV từ Google Sheet</p>
+          <p className="sw-page-subtitle">Lọc vật phẩm thiếu ảnh/mô tả, sửa nhanh dạng bảng, dán TSV & nhập JSON gộp</p>
         </div>
         {activeBlock && (
           <div className="sw-row">
+            <label className="sw-btn sw-btn-sm" style={{ cursor: 'pointer' }}>
+              <Upload size={13} /> Nhập JSON khối
+              <input
+                type="file"
+                accept=".json,application/json"
+                hidden
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = '';
+                  if (f) void handleImportBlockJson(f);
+                }}
+              />
+            </label>
             <button type="button" className="sw-btn sw-btn-sm" onClick={handleExportBlockJson}>
               <Download size={13} /> Xuất JSON khối
             </button>
