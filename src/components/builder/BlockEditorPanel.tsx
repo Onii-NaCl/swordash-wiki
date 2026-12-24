@@ -298,6 +298,9 @@ function CardGridEditor({
         onToast(`Không có mục mới nào được thêm (đã bỏ qua ${skipped} mục trùng).`);
         return;
       }
+      if (!window.confirm(`Xác nhận nhập ${added} mục mới từ "${file.name}" vào khối "${blockTitle}" (bỏ qua ${skipped} mục trùng)?`)) {
+        return;
+      }
       onChange({ ...data, items: merged });
       onToast(`Đã thêm ${added} mục (bỏ qua ${skipped} mục trùng). Bấm "Lưu khối" để áp dụng.`);
     } catch (err) {

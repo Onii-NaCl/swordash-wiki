@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowRightLeft,
   ClipboardPaste,
   Download,
   ExternalLink,
@@ -38,6 +39,21 @@ export function BulkEditorPage({
   const [draftMap, setDraftMap] = useState<Record<string, CardGridItem[]>>({});
   const [tsvBox, setTsvBox] = useState('');
   const [saving, setSaving] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+  const [moveTargetId, setMoveTargetId] = useState<string>('');
+  const [moving, setMoving] = useState(false);
+
+  const otherBlocks = useMemo(
+    () => cardBlocks.filter((b) => b.id !== activeBlock?.id),
+    [cardBlocks, activeBlock?.id],
+  );
+
+  useEffect(() => {
+    setSelectedIds(new Set());
+    if (!otherBlocks.some((b) => b.id === moveTargetId)) {
+      setMoveTargetId(otherBlocks[0]?.id ?? '');
+    }
+  }, [activeBlock?.id, otherBlocks, moveTargetId]);
 
   const items: CardGridItem[] = activeBlock
     ? draftMap[activeBlock.id] ?? ((activeBlock.data as unknown as CardGridData).items ?? [])
@@ -177,10 +193,81 @@ export function BulkEditorPage({
         onToast(`Không có mục mới nào được thêm (đã bỏ qua ${skipped} mục trùng).`);
         return;
       }
+      const pageTitle = pageMap.get(activeBlock.pageId)?.title ?? activeBlock.pageId;
+      const blockTitle = activeBlock.title || 'Lưới thẻ';
+      const ok = window.confirm(
+        `Xác nhận nhập JSON từ "${file.name}" vào:\n\n• Trang: ${pageTitle}\n• Khối: ${blockTitle}\n\nSẽ thêm ${added} mục mới (bỏ qua ${skipped} mục trùng). Tiếp tục?`,
+      );
+      if (!ok) return;
       setBlockItems(activeBlock.id, merged);
-      onToast(`Đã thêm ${added} mục (bỏ qua ${skipped} mục trùng). Bấm "Lưu thay đổi" để đồng bộ.`);
+      onToast(`Đã thêm ${added} mục vào "${pageTitle} → ${blockTitle}" (bỏ qua ${skipped} mục trùng). Bấm "Lưu thay đổi" để đồng bộ.`);
     } catch (err) {
       onToast(`Lỗi nhập JSON: ${(err as Error).message}`, true);
+    }
+  };
+
+  const toggleSelectRow = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const allFilteredSelected = filtered.length > 0 && filtered.every((it) => selectedIds.has(it.id));
+
+  const toggleSelectAllFiltered = () => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (allFilteredSelected) {
+        for (const it of filtered) next.delete(it.id);
+      } else {
+        for (const it of filtered) next.add(it.id);
+      }
+      return next;
+    });
+  };
+
+  const handleBulkDelete = () => {
+    if (!activeBlock || selectedIds.size === 0) return;
+    const count = selectedIds.size;
+    if (!window.confirm(`Xóa ${count} mục đã chọn khỏi khối "${activeBlock.title || 'Lưới thẻ'}"?`)) return;
+    setBlockItems(activeBlock.id, items.filter((it) => !selectedIds.has(it.id)));
+    setSelectedIds(new Set());
+    onToast(`Đã xóa ${count} mục khỏi bản nháp (bấm "Lưu thay đổi" để đồng bộ).`);
+  };
+
+  const handleBulkMove = async () => {
+    if (!activeBlock || selectedIds.size === 0) return;
+    const targetBlock = otherBlocks.find((b) => b.id === moveTargetId);
+    if (!targetBlock) return;
+    const toMove = items.filter((it) => selectedIds.has(it.id));
+    if (toMove.length === 0) return;
+    const srcLabel = `${pageMap.get(activeBlock.pageId)?.title ?? activeBlock.pageId} → ${activeBlock.title || 'Lưới thẻ'}`;
+    const dstLabel = `${pageMap.get(targetBlock.pageId)?.title ?? targetBlock.pageId} → ${targetBlock.title || 'Lưới thẻ'}`;
+    if (!window.confirm(`Chuyển ${toMove.length} mục đã chọn:\n\n• Từ: ${srcLabel}\n• Sang: ${dstLabel}\n\nThao tác sẽ lưu trực tiếp lên Supabase. Tiếp tục?`)) {
+      return;
+    }
+    setMoving(true);
+    try {
+      const targetExisting = draftMap[targetBlock.id] ?? ((targetBlock.data as unknown as CardGridData).items ?? []);
+      const { merged, added, skipped } = mergeCardItems(targetExisting, toMove);
+      const remaining = items.filter((it) => !selectedIds.has(it.id));
+      await onSaveBlockItems(targetBlock, merged);
+      await onSaveBlockItems(activeBlock, remaining);
+      setDraftMap((prev) => {
+        const copy = { ...prev };
+        delete copy[activeBlock.id];
+        delete copy[targetBlock.id];
+        return copy;
+      });
+      setSelectedIds(new Set());
+      onToast(`Đã chuyển ${added} mục sang "${dstLabel}"${skipped ? ` (bỏ qua ${skipped} mục trùng)` : ''}.`);
+    } catch (err) {
+      onToast(`Lỗi chuyển mục: ${(err as Error).message}`, true);
+    } finally {
+      setMoving(false);
     }
   };
 
@@ -265,10 +352,68 @@ export function BulkEditorPage({
           </section>
 
           <section className="sw-glass-card">
+            {selectedIds.size > 0 && (
+              <div
+                className="sw-row"
+                style={{
+                  marginBottom: 12,
+                  padding: '8px 10px',
+                  borderRadius: 10,
+                  background: 'var(--surface-tile)',
+                  border: '1px solid var(--border)',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: 8,
+                }}
+              >
+                <div className="sw-row" style={{ gap: 8 }}>
+                  <strong style={{ fontSize: 13 }}>Đang chọn {selectedIds.size} mục</strong>
+                  <button type="button" className="sw-btn sw-btn-sm" onClick={() => setSelectedIds(new Set())}>
+                    Bỏ chọn
+                  </button>
+                  <button type="button" className="sw-btn sw-btn-danger sw-btn-sm" onClick={handleBulkDelete}>
+                    <Trash2 size={13} /> Xóa đã chọn ({selectedIds.size})
+                  </button>
+                </div>
+                {otherBlocks.length > 0 && (
+                  <div className="sw-row" style={{ gap: 6, flexWrap: 'wrap' }}>
+                    <select
+                      className="sw-select"
+                      style={{ width: 'auto', minWidth: 210, padding: '5px 8px', fontSize: 12.5 }}
+                      value={moveTargetId}
+                      onChange={(e) => setMoveTargetId(e.target.value)}
+                    >
+                      {otherBlocks.map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {pageMap.get(b.pageId)?.title ?? b.pageId} → {b.title || 'Lưới thẻ'}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      className="sw-btn sw-btn-primary sw-btn-sm"
+                      disabled={moving || !moveTargetId}
+                      onClick={() => void handleBulkMove()}
+                    >
+                      <ArrowRightLeft size={13} /> {moving ? 'Đang chuyển...' : `Chuyển (${selectedIds.size})`}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
             <div className="sw-table-wrap">
               <table className="sw-table sw-bulk-table">
                 <thead>
                   <tr>
+                    <th style={{ width: 32, textAlign: 'center' }}>
+                      <input
+                        type="checkbox"
+                        checked={allFilteredSelected}
+                        title="Chọn tất cả các dòng đang hiển thị"
+                        onChange={toggleSelectAllFiltered}
+                      />
+                    </th>
                     <th>Tên</th>
                     <th>Loại</th>
                     <th>Bộ đồ</th>
@@ -281,10 +426,17 @@ export function BulkEditorPage({
                 </thead>
                 <tbody>
                   {filtered.length === 0 ? (
-                    <tr><td colSpan={7 + Math.min(3, schema.length)} className="sw-muted" style={{ textAlign: 'center', padding: 18 }}>Không có mục nào khớp bộ lọc.</td></tr>
+                    <tr><td colSpan={8 + Math.min(3, schema.length)} className="sw-muted" style={{ textAlign: 'center', padding: 18 }}>Không có mục nào khớp bộ lọc.</td></tr>
                   ) : (
                     filtered.map((it) => (
                       <tr key={it.id}>
+                        <td style={{ textAlign: 'center' }}>
+                          <input
+                            type="checkbox"
+                            checked={selectedIds.has(it.id)}
+                            onChange={() => toggleSelectRow(it.id)}
+                          />
+                        </td>
                         <td><input className="sw-input" value={it.title} onChange={(e) => patchRow(it.id, { title: e.target.value })} /></td>
                         <td><input className="sw-input" value={it.category ?? ''} onChange={(e) => patchRow(it.id, { category: e.target.value })} /></td>
                         <td><input className="sw-input" value={it.setName ?? ''} onChange={(e) => patchRow(it.id, { setName: e.target.value })} /></td>
