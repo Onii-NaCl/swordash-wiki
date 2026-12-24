@@ -1,0 +1,37 @@
+boss_power.png
+size:1751,950
+filter:Linear,Linear
+头
+bounds:1351,224,292,398
+offsets:1,1,294,400
+rotate:90
+手1
+bounds:257,43,140,141
+offsets:1,1,195,143
+手1 - 副本
+bounds:399,73,111,101
+offsets:83,1,195,143
+rotate:90
+手2
+bounds:2,23,253,161
+offsets:1,1,255,162
+武器
+bounds:1351,2,220,357
+offsets:1,1,222,359
+rotate:90
+组 1
+bounds:1075,518,430,570
+offsets:26,78,500,700
+rotate:90
+组 2
+bounds:504,3,198,519
+offsets:26,66,250,650
+rotate:90
+背后
+bounds:2,186,500,762
+offsets:1,1,502,764
+身体
+bounds:504,203,569,745
+链条
+bounds:1075,59,457,274
+rotate:90

@@ -11,6 +11,7 @@ import type {
   FilterBarData,
   GalleryData,
   MarkdownData,
+  MonsterModelData,
   NavTilesData,
   PetModelData,
   SkinOverrideMeta,
@@ -23,6 +24,7 @@ import { uploadWikiImage } from '../../lib/wikiClient';
 import { SchemaModal } from './SchemaModal';
 import { loadHero01Manifest, type Hero01Manifest } from '../blocks/CharacterModelBlock';
 import { loadPetManifest, type PetManifest } from '../blocks/PetModelBlock';
+import { loadMonsterManifest, type MonsterManifest } from '../blocks/MonsterModelBlock';
 
 export function BlockEditorPanel({
   block,
@@ -125,6 +127,12 @@ export function BlockEditorPanel({
       {block.type === 'pet-model' && (
         <PetModelEditor
           data={data as unknown as PetModelData}
+          onChange={(d) => setData(d as unknown as Record<string, unknown>)}
+        />
+      )}
+      {block.type === 'monster-model' && (
+        <MonsterModelEditor
+          data={data as unknown as MonsterModelData}
           onChange={(d) => setData(d as unknown as Record<string, unknown>)}
         />
       )}
@@ -489,7 +497,7 @@ function TabsEditor({ data, onChange }: { data: TabsAccordionData; onChange: (d:
   );
 }
 
-function GalleryEditor({
+export function GalleryEditor({
   data,
   sessionToken,
   onToast,
@@ -583,7 +591,7 @@ function CompareEditor({ data, onChange }: { data: CompareData; onChange: (d: Co
   );
 }
 
-function CharacterModelEditor({
+export function CharacterModelEditor({
   data,
   onChange,
 }: {
@@ -696,6 +704,10 @@ function CharacterModelEditor({
           <span>Mặc định hiện bảng chọn (Skin / Vũ khí / Animation)</span>
         </label>
         <label className="sw-check-row">
+          <input type="checkbox" checked={Boolean(data.onlyModel)} onChange={(e) => onChange({ ...data, onlyModel: e.target.checked })} />
+          <span>Chỉ hiển thị mỗi model (ẩn toàn bộ nút &amp; bảng chọn)</span>
+        </label>
+        <label className="sw-check-row">
           <input type="checkbox" checked={data.showModItems !== false} onChange={(e) => onChange({ ...data, showModItems: e.target.checked })} />
           <span>Hiện skin &amp; vũ khí mod</span>
         </label>
@@ -769,7 +781,7 @@ function CharacterModelEditor({
   );
 }
 
-function PetModelEditor({
+export function PetModelEditor({
   data,
   onChange,
 }: {
@@ -872,6 +884,10 @@ function PetModelEditor({
           <input type="checkbox" checked={data.showPickerByDefault !== false} onChange={(e) => onChange({ ...data, showPickerByDefault: e.target.checked })} />
           <span>Mặc định hiện bảng chọn (Pet / Animation)</span>
         </label>
+        <label className="sw-check-row">
+          <input type="checkbox" checked={Boolean(data.onlyModel)} onChange={(e) => onChange({ ...data, onlyModel: e.target.checked })} />
+          <span>Chỉ hiển thị mỗi model (ẩn toàn bộ nút &amp; bảng chọn)</span>
+        </label>
       </div>
 
       {manifest && (
@@ -929,6 +945,202 @@ function PetModelEditor({
               );
             })}
           </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+export function MonsterModelEditor({
+  data,
+  onChange,
+}: {
+  data: MonsterModelData;
+  onChange: (d: MonsterModelData) => void;
+}) {
+  const [manifest, setManifest] = useState<MonsterManifest | null>(null);
+  const [ovTab, setOvTab] = useState<'info' | 'form' | 'anim'>('info');
+
+  useEffect(() => {
+    let active = true;
+    loadMonsterManifest()
+      .then((m) => { if (active) setManifest(m); })
+      .catch(() => { /* ignore */ });
+    return () => { active = false; };
+  }, []);
+
+  const monster = manifest?.monsters.find((m) => m.id === data.monsterId) ?? manifest?.monsters[0] ?? null;
+  const mOv = data.monsterOverride ?? {};
+  const formOv = data.formOverrides ?? {};
+  const animOv = data.animOverrides ?? {};
+
+  const patchForm = (id: string, p: Partial<SkinOverrideMeta>) => {
+    onChange({ ...data, formOverrides: { ...formOv, [id]: { ...(formOv[id] ?? {}), ...p } } });
+  };
+  const patchAnim = (id: string, p: Partial<SkinOverrideMeta>) => {
+    onChange({ ...data, animOverrides: { ...animOv, [id]: { ...(animOv[id] ?? {}), ...p } } });
+  };
+
+  return (
+    <>
+      <div className="sw-field">
+        <label className="sw-label">Chọn loại quái ban đầu</label>
+        {manifest ? (
+          <select
+            className="sw-select"
+            value={data.monsterId || 'base_tank'}
+            onChange={(e) => {
+              const nextM = manifest.monsters.find((m) => m.id === e.target.value);
+              onChange({
+                ...data,
+                monsterId: e.target.value,
+                defaultForm: nextM?.defaultForm || 'default',
+                defaultAnim: nextM?.defaultAnim || 'idle',
+              });
+            }}
+          >
+            {manifest.monsters.map((m) => (
+              <option key={m.id} value={m.id}>
+                [{m.tierLabel}] {m.name} ({m.id})
+              </option>
+            ))}
+          </select>
+        ) : (
+          <input className="sw-input" value={data.monsterId || 'base_tank'} onChange={(e) => onChange({ ...data, monsterId: e.target.value })} />
+        )}
+      </div>
+
+      <div className="sw-field">
+        <label className="sw-label">Dạng mặc định</label>
+        {monster && monster.skins.length > 0 ? (
+          <select className="sw-select" value={data.defaultForm || monster.defaultForm} onChange={(e) => onChange({ ...data, defaultForm: e.target.value })}>
+            {monster.skins.map((s) => (
+              <option key={s} value={s}>{s}</option>
+            ))}
+          </select>
+        ) : (
+          <input className="sw-input" value={data.defaultForm || 'default'} onChange={(e) => onChange({ ...data, defaultForm: e.target.value })} placeholder="VD: a1, a2, default" />
+        )}
+      </div>
+
+      <div className="sw-field">
+        <label className="sw-label">Animation mặc định</label>
+        {monster && monster.animations.length > 0 ? (
+          <select className="sw-select" value={data.defaultAnim || monster.defaultAnim} onChange={(e) => onChange({ ...data, defaultAnim: e.target.value })}>
+            {monster.animations.map((a) => (
+              <option key={a.name} value={a.name}>{a.name}</option>
+            ))}
+          </select>
+        ) : (
+          <input className="sw-input" value={data.defaultAnim || 'idle'} onChange={(e) => onChange({ ...data, defaultAnim: e.target.value })} placeholder="idle / walk / attack_1" />
+        )}
+      </div>
+
+      <div className="sw-field">
+        <label className="sw-label">Chiều cao sân khấu (px)</label>
+        <input
+          type="number"
+          className="sw-input"
+          min={260}
+          max={720}
+          step={20}
+          value={data.stageHeight ?? 420}
+          onChange={(e) => onChange({ ...data, stageHeight: Number(e.target.value) || 420 })}
+        />
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 14, fontSize: 13 }}>
+        <label className="sw-check-row">
+          <input type="checkbox" checked={data.autoPlay !== false} onChange={(e) => onChange({ ...data, autoPlay: e.target.checked })} />
+          <span>Tự chạy animation khi mở trang</span>
+        </label>
+        <label className="sw-check-row">
+          <input type="checkbox" checked={data.showControlsByDefault !== false} onChange={(e) => onChange({ ...data, showControlsByDefault: e.target.checked })} />
+          <span>Mặc định hiện thanh tốc độ &amp; điều khiển</span>
+        </label>
+        <label className="sw-check-row">
+          <input type="checkbox" checked={Boolean(data.onlyModel)} onChange={(e) => onChange({ ...data, onlyModel: e.target.checked })} />
+          <span>Chỉ hiển thị mỗi model (ẩn toàn bộ nút &amp; thông tin)</span>
+        </label>
+      </div>
+
+      <div className="sw-between" style={{ marginBottom: 6 }}>
+        <label className="sw-label" style={{ margin: 0 }}>Tùy biến thông tin quái</label>
+        <div className="sw-row" style={{ gap: 4 }}>
+          <button type="button" className={`sw-chip ${ovTab === 'info' ? 'is-active' : ''}`} onClick={() => setOvTab('info')}>Thông tin</button>
+          <button type="button" className={`sw-chip ${ovTab === 'form' ? 'is-active' : ''}`} onClick={() => setOvTab('form')}>Dạng</button>
+          <button type="button" className={`sw-chip ${ovTab === 'anim' ? 'is-active' : ''}`} onClick={() => setOvTab('anim')}>Animation</button>
+        </div>
+      </div>
+
+      {ovTab === 'info' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <input
+            className="sw-input"
+            placeholder={`Tên hiển thị (${monster?.name ?? data.monsterId})`}
+            value={mOv.displayName ?? ''}
+            onChange={(e) => onChange({ ...data, monsterOverride: { ...mOv, displayName: e.target.value } })}
+          />
+          <input
+            className="sw-input"
+            placeholder="Khu vực / màn xuất hiện"
+            value={mOv.source ?? ''}
+            onChange={(e) => onChange({ ...data, monsterOverride: { ...mOv, source: e.target.value } })}
+          />
+          <textarea
+            className="sw-textarea"
+            style={{ minHeight: 70 }}
+            placeholder="Ghi chú, chiêu thức, mẹo đối phó..."
+            value={mOv.note ?? ''}
+            onChange={(e) => onChange({ ...data, monsterOverride: { ...mOv, note: e.target.value } })}
+          />
+        </div>
+      )}
+
+      {ovTab === 'form' && (
+        <div style={{ maxHeight: 240, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {(monster?.skins ?? []).length === 0 ? (
+            <div className="sw-muted" style={{ fontSize: 12 }}>Quái này không có danh sách dạng tĩnh (nếu có dạng runtime, xem trực tiếp trên sân khấu).</div>
+          ) : (monster?.skins ?? []).map((fid) => {
+            const cur = formOv[fid] ?? {};
+            return (
+              <div key={fid} style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 7, background: 'var(--surface-tile)' }}>
+                <div className="sw-between" style={{ marginBottom: 4 }}>
+                  <span style={{ fontSize: 12, fontWeight: 700 }}>{fid}</span>
+                  <label className="sw-check-row" style={{ fontSize: 11.5 }}>
+                    <input type="checkbox" checked={Boolean(cur.hidden)} onChange={(e) => patchForm(fid, { hidden: e.target.checked })} />
+                    <span>Ẩn</span>
+                  </label>
+                </div>
+                <input className="sw-input" style={{ marginBottom: 4, padding: '4px 7px', fontSize: 12 }} placeholder={`Tên dạng (${fid.toUpperCase()})`} value={cur.displayName ?? ''} onChange={(e) => patchForm(fid, { displayName: e.target.value })} />
+                <input className="sw-input" style={{ marginBottom: 4, padding: '4px 7px', fontSize: 12 }} placeholder="Xuất hiện" value={cur.source ?? ''} onChange={(e) => patchForm(fid, { source: e.target.value })} />
+                <input className="sw-input" style={{ padding: '4px 7px', fontSize: 12 }} placeholder="Ghi chú riêng cho dạng này" value={cur.note ?? ''} onChange={(e) => patchForm(fid, { note: e.target.value })} />
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {ovTab === 'anim' && (
+        <div style={{ maxHeight: 240, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {(monster?.animations ?? []).length === 0 ? (
+            <div className="sw-muted" style={{ fontSize: 12 }}>Danh sách animation của quái này sẽ tự nạp trực tiếp từ model Spine 4.1 khi hiển thị.</div>
+          ) : (monster?.animations ?? []).map((a) => {
+            const cur = animOv[a.name] ?? {};
+            return (
+              <div key={a.name} style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 7, background: 'var(--surface-tile)' }}>
+                <div className="sw-between" style={{ marginBottom: 4 }}>
+                  <span style={{ fontSize: 12, fontWeight: 700 }}>{a.name}</span>
+                  <label className="sw-check-row" style={{ fontSize: 11.5 }}>
+                    <input type="checkbox" checked={Boolean(cur.hidden)} onChange={(e) => patchAnim(a.name, { hidden: e.target.checked })} />
+                    <span>Ẩn</span>
+                  </label>
+                </div>
+                <input className="sw-input" style={{ marginBottom: 4, padding: '4px 7px', fontSize: 12 }} placeholder={`Tên hiển thị (${a.name})`} value={cur.displayName ?? ''} onChange={(e) => patchAnim(a.name, { displayName: e.target.value })} />
+                <input className="sw-input" style={{ padding: '4px 7px', fontSize: 12 }} placeholder="Ghi chú hành động" value={cur.note ?? ''} onChange={(e) => patchAnim(a.name, { note: e.target.value })} />
+              </div>
+            );
+          })}
         </div>
       )}
     </>

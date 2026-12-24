@@ -65,6 +65,7 @@ interface CompiledSpineRuntime {
   safeH: number;
   centerX: number;
   centerY: number;
+  meta: { skins: string[]; animations: string[] };
   cycle: {
     targetAnim: string;
     effDelay: number;
@@ -103,6 +104,7 @@ export function SpineCanvasStage({
   basePath = DEFAULT_SPINE_BASE,
   preloadBundles,
   loadingText = 'Đang tải model Spine 4.1...',
+  onSkeletonLoaded,
   onPanDelta,
 }: {
   skinName: string;
@@ -124,11 +126,14 @@ export function SpineCanvasStage({
   basePath?: string;
   preloadBundles?: SpineBundleSpec[];
   loadingText?: string;
+  onSkeletonLoaded?: (meta: { skins: string[]; animations: string[] }) => void;
   onPanDelta: (dx: number, dy: number) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [errorMsg, setErrorMsg] = useState('');
+  const onLoadedRef = useRef(onSkeletonLoaded);
+  onLoadedRef.current = onSkeletonLoaded;
 
   const propsRef = useRef({
     skinName,
@@ -307,6 +312,10 @@ export function SpineCanvasStage({
               safeH,
               centerX,
               centerY,
+              meta: {
+                skins: skeletonData.skins.map((s) => s.name).filter((n) => n !== 'default' && !n.startsWith('weapon/')),
+                animations: skeletonData.animations.map((a) => a.name),
+              },
               cycle,
               applySkin,
               applyAnim,
@@ -327,6 +336,7 @@ export function SpineCanvasStage({
           rt.applySkin(p.skinName, p.weaponName);
           rt.applyAnim(p.animName, p.loopDelay);
           rt.skeleton.scaleX = p.flipX ? -1 : 1;
+          onLoadedRef.current?.(rt.meta);
           setStatus('ready');
           setErrorMsg('');
         };
@@ -478,6 +488,7 @@ export function SpineCanvasStage({
       if (activeRef.current?.key !== key) {
         activeRef.current = ready;
         ready.applyAnim(animName, loopDelay);
+        onLoadedRef.current?.(ready.meta);
       }
       ready.applySkin(skinName, weaponName);
       ready.state.update(0);

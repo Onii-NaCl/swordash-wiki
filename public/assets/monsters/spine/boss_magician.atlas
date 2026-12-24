@@ -1,0 +1,47 @@
+boss_magician.png
+size:1406,485
+filter:Linear,Linear
+scale:0.8
+上臂
+bounds:1354,375,50,108
+offsets:1,1,51,110
+下半身
+bounds:468,3,358,464
+rotate:90
+下半身 的複製
+bounds:2,3,358,464
+rotate:90
+下臂
+bounds:1354,262,43,111
+后头发
+bounds:1287,291,62,70
+后头发 的複製
+bounds:1215,299,62,70
+rotate:90
+外头发
+bounds:1031,275,86,95
+rotate:90
+外头发 的複製
+bounds:934,275,86,95
+rotate:90
+头
+bounds:1128,284,77,85
+rotate:90
+帽子
+bounds:934,24,371,109
+帽子 的複製
+bounds:934,135,371,125
+手
+bounds:1369,81,34,42
+武器
+bounds:2,363,1350,120
+offsets:96,0,1538,120
+纹身
+bounds:1369,53,26,26
+脖子
+bounds:1369,25,24,26
+資料夾 1
+bounds:1307,2,60,121
+offsets:0,0,61,122
+身体
+bounds:1307,125,86,135

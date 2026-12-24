@@ -1,0 +1,159 @@
+base_tank.png
+size:1954,1356
+filter:Linear,Linear
+STTOONE
+bounds:2,6,268,237
+offsets:28,79,310,374
+rotate:90
+STTOONE_b2
+bounds:241,11,268,237
+offsets:28,79,310,374
+rotate:90
+aa1
+bounds:1634,501,306,362
+offsets:2,1,309,364
+aa2
+bounds:1634,137,306,362
+offsets:2,1,309,364
+aa3
+bounds:1742,1022,180,332
+offsets:1,1,182,334
+aa4
+bounds:1094,46,64,237
+offsets:1,1,66,239
+arm_dn_1
+bounds:1414,865,113,162
+offsets:2,0,117,164
+rotate:90
+arm_dn_1 - 副本
+bounds:1421,2,133,170
+offsets:7,10,150,200
+rotate:90
+arm_dn_1_b2
+bounds:1578,865,113,162
+offsets:2,0,117,164
+rotate:90
+arm_dn_2
+bounds:1092,864,114,159
+offsets:2,2,118,163
+rotate:90
+arm_dn_2 - 副本
+bounds:1593,6,129,165
+offsets:0,4,130,180
+rotate:90
+arm_dn_2_b2
+bounds:1253,864,114,159
+offsets:2,2,118,163
+rotate:90
+arm_up_1
+bounds:724,285,191,199
+offsets:2,2,195,203
+arm_up_1_a2_
+bounds:917,285,191,199
+offsets:2,2,195,203
+arm_up_1_b2
+bounds:1110,285,191,199
+offsets:2,2,195,203
+arm_up_2
+bounds:1160,86,189,197
+offsets:4,3,196,203
+arm_up_2_a2
+bounds:1303,287,189,197
+offsets:4,3,196,203
+body - 副本
+bounds:801,980,310,374
+body
+bounds:801,980,310,374
+body - 副本 (2)
+bounds:489,980,310,374
+body - 副本 (3)
+bounds:698,486,310,374
+body2
+bounds:1010,486,310,374
+body2_b1
+bounds:1113,980,310,374
+body_a2
+bounds:1322,488,310,374
+body_b1
+bounds:1425,980,310,374
+hand_1
+bounds:1760,27,100,108
+offsets:1,1,102,110
+hand_1 - 副本
+bounds:975,862,116,115
+offsets:17,14,150,150
+rotate:90
+hand_1_b2
+bounds:1494,386,100,108
+offsets:1,1,102,110
+rotate:90
+hand_2
+bounds:1351,188,97,105
+offsets:2,2,101,110
+rotate:90
+hand_2 - 副本
+bounds:1494,283,101,107
+offsets:0,0,101,110
+rotate:90
+hand_2_b2
+bounds:1458,176,97,105
+offsets:2,2,101,110
+head
+bounds:1160,5,85,79
+offsets:2,2,89,83
+head - 副本
+bounds:1862,35,90,100
+offsets:8,35,100,150
+head - 副本 (2)
+bounds:1742,924,96,83
+offsets:54,57,180,180
+rotate:90
+head - 副本 (3)
+bounds:1827,937,96,83
+offsets:54,57,180,180
+head_a2
+bounds:1247,5,85,79
+offsets:2,2,89,83
+head_b1
+bounds:1334,5,85,79
+offsets:2,2,89,83
+leg
+bounds:489,862,116,241
+rotate:90
+leg2
+bounds:482,305,134,240
+rotate:90
+leg2_b1
+bounds:958,43,134,240
+leg_b1
+bounds:732,862,116,241
+rotate:90
+帧 1
+bounds:482,441,412,214
+offsets:1,1,414,216
+rotate:90
+帧 2
+bounds:480,33,476,246
+offsets:1,1,478,248
+帧 3
+bounds:249,855,499,238
+offsets:1,1,502,240
+rotate:90
+帧 4
+bounds:239,281,528,241
+offsets:1,2,530,244
+rotate:90
+帧 5
+bounds:2,811,543,245
+offsets:1,2,545,248
+rotate:90
+帧 6
+bounds:2,276,533,235
+offsets:1,1,535,237
+rotate:90
+資料夾 1
+bounds:304,818,52,35
+offsets:1,1,54,37
+資料夾 1_b1
+bounds:249,818,53,35
+offsets:0,1,54,37

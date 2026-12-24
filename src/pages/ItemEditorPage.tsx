@@ -3,6 +3,8 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {
   ArrowLeft,
+  ChevronDown,
+  ChevronUp,
   Download,
   Plus,
   Save,
@@ -16,7 +18,12 @@ import type {
   CardGridData,
   CardGridItem,
   CardVariant,
+  CharacterModelData,
   CustomFieldDef,
+  EmbeddedItemBlock,
+  GalleryData,
+  MonsterModelData,
+  PetModelData,
   WikiBlock,
   WikiPage,
 } from '../types/wiki';
@@ -25,6 +32,12 @@ import { IconPicker, WikiIcon } from '../lib/icons';
 import { genId } from '../lib/storage';
 import { uploadWikiImage } from '../lib/wikiClient';
 import { SchemaModal } from '../components/builder/SchemaModal';
+import {
+  CharacterModelEditor,
+  GalleryEditor,
+  MonsterModelEditor,
+  PetModelEditor,
+} from '../components/builder/BlockEditorPanel';
 
 export function ItemEditorPage({
   page,
@@ -74,7 +87,6 @@ export function ItemEditorPage({
         },
   );
   const [tagsRaw, setTagsRaw] = useState((draft.tags ?? []).join(', '));
-  const [statsRaw, setStatsRaw] = useState((draft.stats ?? []).map((s) => `${s.label}: ${s.value}`).join('\n'));
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [showSchema, setShowSchema] = useState(false);
@@ -88,14 +100,7 @@ export function ItemEditorPage({
     ...draft,
     title: draft.title.trim(),
     tags: tagsRaw.split(',').map((s) => s.trim()).filter(Boolean),
-    stats: statsRaw
-      .split('\n')
-      .map((ln) => {
-        const i = ln.indexOf(':');
-        if (i < 0) return null;
-        return { label: ln.slice(0, i).trim(), value: ln.slice(i + 1).trim() };
-      })
-      .filter((x): x is { label: string; value: string } => Boolean(x && x.label)),
+    stats: draft.stats ?? [],
   });
 
   const handleUpload = async (file: File) => {
@@ -158,7 +163,6 @@ export function ItemEditorPage({
           trackable: true,
         });
         setTagsRaw('');
-        setStatsRaw('');
       }
     } finally {
       setSaving(false);
@@ -210,7 +214,7 @@ export function ItemEditorPage({
           </div>
           <div>
             <label className="sw-label">Nguồn / Cách nhận</label>
-            <input className="sw-input" value={draft.source ?? ''} onChange={(e) => patch({ source: e.target.value })} placeholder="VD: Màn 3 / Rương S / Mã ASUNA" />
+            <input className="sw-input" value={draft.source ?? ''} onChange={(e) => patch({ source: e.target.value })} placeholder="VD: Màn 3" />
           </div>
           <div>
             <label className="sw-label">Huy hiệu góc trên ô</label>
@@ -376,19 +380,15 @@ export function ItemEditorPage({
         )}
       </section>
 
-      {/* Section 5: Stats & Markdown Description */}
+      {/* Section 5: Specs (Markdown Description) & Notes */}
       <section className="sw-glass-card">
         <div className="sw-editor-grid">
-          <div className="is-wide">
-            <label className="sw-label">Bảng thông số (mỗi dòng dạng <code>Nhãn: Giá trị</code>)</label>
-            <textarea className="sw-textarea sw-mono" style={{ minHeight: 90, fontSize: 12.5 }} value={statsRaw} onChange={(e) => setStatsRaw(e.target.value)} placeholder={'ATK nền: 100\nLực chiến: 355\nHồi chiêu: 5s'} />
+          <div>
+            <label className="sw-label">Thông số (Markdown)</label>
+            <textarea className="sw-textarea" style={{ minHeight: 160 }} value={draft.description} onChange={(e) => patch({ description: e.target.value })} placeholder="ATK, nội tại, cách dùng, mẹo kết hợp..." />
           </div>
           <div>
-            <label className="sw-label">Mô tả chi tiết (Markdown)</label>
-            <textarea className="sw-textarea" style={{ minHeight: 160 }} value={draft.description} onChange={(e) => patch({ description: e.target.value })} placeholder="Nội tại, cách dùng, mẹo kết hợp..." />
-          </div>
-          <div>
-            <label className="sw-label">Xem trước mô tả</label>
+            <label className="sw-label">Xem trước</label>
             <div className="sw-block-wrap sw-md" style={{ minHeight: 160 }}>
               {draft.description ? <ReactMarkdown remarkPlugins={[remarkGfm]}>{draft.description}</ReactMarkdown> : <span className="sw-muted">Nội dung xem trước hiện tại đây...</span>}
             </div>
@@ -398,6 +398,149 @@ export function ItemEditorPage({
             <textarea className="sw-textarea" style={{ minHeight: 74 }} value={draft.notes ?? ''} onChange={(e) => patch({ notes: e.target.value })} />
           </div>
         </div>
+      </section>
+
+      {/* Section 6: Embedded Media / Model Blocks */}
+      <section className="sw-glass-card">
+        <div className="sw-between" style={{ marginBottom: 10 }}>
+          <div>
+            <h2 className="sw-block-title" style={{ marginBottom: 2 }}>Nội dung bổ sung (Ảnh / Model)</h2>
+            <div className="sw-muted">Nhúng thêm Thư viện ảnh, Model nhân vật, Pet hoặc Quái vào ngay trang chi tiết của mục này.</div>
+          </div>
+          <div className="sw-row" style={{ gap: 6 }}>
+            <button
+              type="button"
+              className="sw-btn sw-btn-sm"
+              onClick={() => patch({
+                extraBlocks: [
+                  ...(draft.extraBlocks ?? []),
+                  { id: genId('eb'), type: 'gallery', title: 'Ảnh minh họa', data: { columns: 1, items: [] } },
+                ],
+              })}
+            >
+              <Plus size={13} /> Thư viện ảnh
+            </button>
+            <button
+              type="button"
+              className="sw-btn sw-btn-sm"
+              onClick={() => patch({
+                extraBlocks: [
+                  ...(draft.extraBlocks ?? []),
+                  {
+                    id: genId('eb'),
+                    type: 'character-model',
+                    title: 'Model nhân vật',
+                    data: { layoutMode: 'wardrobe', defaultSkin: 'a1', defaultWeapon: 'weapon/weapon1', defaultAnim: 'idle_outdoor', onlyModel: true, showControlsByDefault: false, showPickerByDefault: false, autoPlay: true, stageHeight: 400 },
+                  },
+                ],
+              })}
+            >
+              <Plus size={13} /> Model nhân vật
+            </button>
+            <button
+              type="button"
+              className="sw-btn sw-btn-sm"
+              onClick={() => patch({
+                extraBlocks: [
+                  ...(draft.extraBlocks ?? []),
+                  {
+                    id: genId('eb'),
+                    type: 'pet-model',
+                    title: 'Model Pet',
+                    data: { layoutMode: 'wardrobe', defaultPet: 'assist_1', defaultAnim: 'idle', onlyModel: true, showControlsByDefault: false, showPickerByDefault: false, autoPlay: true, stageHeight: 380 },
+                  },
+                ],
+              })}
+            >
+              <Plus size={13} /> Model Pet
+            </button>
+            <button
+              type="button"
+              className="sw-btn sw-btn-sm"
+              onClick={() => patch({
+                extraBlocks: [
+                  ...(draft.extraBlocks ?? []),
+                  {
+                    id: genId('eb'),
+                    type: 'monster-model',
+                    title: 'Model Quái',
+                    data: { monsterId: 'base_tank', defaultForm: 'a1', defaultAnim: 'idle', onlyModel: false, showControlsByDefault: true, autoPlay: true, stageHeight: 380 },
+                  },
+                ],
+              })}
+            >
+              <Plus size={13} /> Model Quái
+            </button>
+          </div>
+        </div>
+
+        {(draft.extraBlocks ?? []).length === 0 ? (
+          <div className="sw-empty">Chưa có ảnh hoặc model nhúng nào. Bấm các nút ở trên để thêm.</div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {(draft.extraBlocks ?? []).map((eb, idx) => {
+              const list = draft.extraBlocks ?? [];
+              const updateEb = (next: Partial<EmbeddedItemBlock>) => {
+                patch({ extraBlocks: list.map((x) => (x.id === eb.id ? { ...x, ...next } : x)) });
+              };
+              const moveEb = (dir: -1 | 1) => {
+                const target = idx + dir;
+                if (target < 0 || target >= list.length) return;
+                const copy = [...list];
+                const [moved] = copy.splice(idx, 1);
+                copy.splice(target, 0, moved);
+                patch({ extraBlocks: copy });
+              };
+              return (
+                <div key={eb.id} className="sw-embedded-block-card">
+                  <div className="sw-between">
+                    <div className="sw-row" style={{ gap: 8, flex: 1 }}>
+                      <span className="sw-badge sw-badge-neutral">{eb.type}</span>
+                      <input
+                        className="sw-input"
+                        style={{ maxWidth: 260, padding: '4px 8px', fontSize: 13 }}
+                        value={eb.title}
+                        placeholder="Tiêu đề (tùy chọn)"
+                        onChange={(e) => updateEb({ title: e.target.value })}
+                      />
+                    </div>
+                    <div className="sw-row" style={{ gap: 4 }}>
+                      <button type="button" className="sw-btn sw-btn-icon sw-btn-sm" disabled={idx === 0} onClick={() => moveEb(-1)} title="Đưa lên"><ChevronUp size={13} /></button>
+                      <button type="button" className="sw-btn sw-btn-icon sw-btn-sm" disabled={idx === list.length - 1} onClick={() => moveEb(1)} title="Đưa xuống"><ChevronDown size={13} /></button>
+                      <button type="button" className="sw-btn sw-btn-danger sw-btn-icon sw-btn-sm" onClick={() => patch({ extraBlocks: list.filter((x) => x.id !== eb.id) })} title="Xóa khối nhúng"><Trash2 size={13} /></button>
+                    </div>
+                  </div>
+                  {eb.type === 'gallery' && (
+                    <GalleryEditor
+                      data={eb.data as unknown as GalleryData}
+                      sessionToken={sessionToken}
+                      onToast={onToast}
+                      onChange={(d) => updateEb({ data: d as unknown as Record<string, unknown> })}
+                    />
+                  )}
+                  {eb.type === 'character-model' && (
+                    <CharacterModelEditor
+                      data={eb.data as unknown as CharacterModelData}
+                      onChange={(d) => updateEb({ data: d as unknown as Record<string, unknown> })}
+                    />
+                  )}
+                  {eb.type === 'pet-model' && (
+                    <PetModelEditor
+                      data={eb.data as unknown as PetModelData}
+                      onChange={(d) => updateEb({ data: d as unknown as Record<string, unknown> })}
+                    />
+                  )}
+                  {eb.type === 'monster-model' && (
+                    <MonsterModelEditor
+                      data={eb.data as unknown as MonsterModelData}
+                      onChange={(d) => updateEb({ data: d as unknown as Record<string, unknown> })}
+                    />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* Sticky Footer Action Bar */}

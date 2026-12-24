@@ -338,6 +338,35 @@ export default function CharacterModelBlock({
     );
   }
 
+  if (data.onlyModel) {
+    return (
+      <div className="sw-wardrobe-layout is-only-model">
+        <div className="sw-spine-stage-wrap">
+          <SpineCanvasStage
+            skinName={curSpineSkinName}
+            weaponName={data.defaultWeapon || selectedWeapon}
+            animName={data.defaultAnim || selectedAnim}
+            playing={playing}
+            speed={speed}
+            loopDelay={loopDelay}
+            flipX={flipX}
+            zoom={zoom}
+            panX={pan.x}
+            panY={pan.y}
+            height={stageHeight}
+            pma={curBundle?.pma ?? manifest?.pma ?? false}
+            skelFile={curBundle?.skelFile ?? manifest?.skelFile}
+            atlasFile={curBundle?.atlasFile ?? manifest?.atlasFile}
+            textureFile={curBundle?.textureFile ?? manifest?.textureFile}
+            preloadBundles={preloadBundles}
+            loadingText="Đang tải model Spine 4.1..."
+            onPanDelta={(dx, dy) => setPan((prev) => ({ x: prev.x + dx, y: prev.y + dy }))}
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={`sw-wardrobe-layout ${isCompact ? 'is-compact' : ''} ${!pickerOpen ? 'is-picker-hidden' : ''}`}>
       {/* Left: Animated Spine 4.1 Stage + Quick Switchers */}

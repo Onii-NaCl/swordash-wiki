@@ -1,0 +1,1591 @@
+{
+  "monsters": [
+    {
+      "id": "base_zombie",
+      "name": "Zombie Thường",
+      "tier": "normal",
+      "tierLabel": "Quái thường",
+      "bundleFile": "battle_character_base_zombie.ab",
+      "skelFile": "base_zombie.skel",
+      "atlasFile": "base_zombie.atlas",
+      "textureFile": "base_zombie.png",
+      "textureSize": [
+        2048,
+        1024
+      ],
+      "pma": false,
+      "spineVersion": "4.1",
+      "skins": [],
+      "animations": [],
+      "defaultForm": "default",
+      "defaultAnim": "idle",
+      "stats": {
+        "walkSpeed": "500",
+        "runSpeed": "500",
+        "scale": "1",
+        "configVariants": "70"
+      }
+    },
+    {
+      "id": "base_zombie_res",
+      "name": "Zombie Biến Thể",
+      "tier": "normal",
+      "tierLabel": "Quái thường",
+      "bundleFile": "battle_character_base_zombie_res.ab",
+      "skelFile": "base_zombie_res.skel",
+      "atlasFile": "base_zombie_res.atlas",
+      "textureFile": "base_zombie_res.png",
+      "textureSize": [
+        2048,
+        512
+      ],
+      "pma": false,
+      "spineVersion": "4.1",
+      "skins": [],
+      "animations": [],
+      "defaultForm": "default",
+      "defaultAnim": "idle",
+      "stats": {
+        "walkSpeed": "500",
+        "runSpeed": "500",
+        "scale": "1",
+        "configVariants": "70"
+      }
+    },
+    {
+      "id": "base_mob",
+      "name": "Quái Cận Chiến (Mob)",
+      "tier": "normal",
+      "tierLabel": "Quái thường",
+      "bundleFile": "battle_character_base_mob.ab",
+      "skelFile": "base_mob.skel",
+      "atlasFile": "base_mob.atlas",
+      "textureFile": "base_mob.png",
+      "textureSize": [
+        2048,
+        2048
+      ],
+      "pma": false,
+      "spineVersion": "4.1",
+      "skins": [],
+      "animations": [],
+      "defaultForm": "default",
+      "defaultAnim": "idle",
+      "stats": {
+        "walkSpeed": "40",
+        "runSpeed": "200",
+        "scale": "1.3",
+        "configVariants": "39"
+      }
+    },
+    {
+      "id": "base_tank",
+      "name": "Quái Giáp Nặng (Tank)",
+      "tier": "normal",
+      "tierLabel": "Quái thường",
+      "bundleFile": "battle_character_base_tank.ab",
+      "skelFile": "base_tank.skel",
+      "atlasFile": "base_tank.atlas",
+      "textureFile": "base_tank.png",
+      "textureSize": [
+        2048,
+        1024
+      ],
+      "pma": false,
+      "spineVersion": "4.1.24",
+      "skins": [
+        "a1",
+        "a2",
+        "a3",
+        "a4",
+        "a5",
+        "b1",
+        "b2"
+      ],
+      "animations": [
+        {
+          "name": "attack_0",
+          "group": "attack"
+        },
+        {
+          "name": "attack_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_2_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_2_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_3",
+          "group": "attack"
+        },
+        {
+          "name": "attack_4",
+          "group": "attack"
+        },
+        {
+          "name": "attack_5",
+          "group": "attack"
+        },
+        {
+          "name": "attack_5_1_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_5_1_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_6",
+          "group": "attack"
+        },
+        {
+          "name": "come_1",
+          "group": "other"
+        },
+        {
+          "name": "dead",
+          "group": "hit_dead"
+        },
+        {
+          "name": "executed",
+          "group": "other"
+        },
+        {
+          "name": "hit",
+          "group": "hit_dead"
+        },
+        {
+          "name": "idle",
+          "group": "lobby"
+        },
+        {
+          "name": "kneel",
+          "group": "other"
+        },
+        {
+          "name": "run",
+          "group": "move"
+        },
+        {
+          "name": "walk",
+          "group": "move"
+        }
+      ],
+      "defaultForm": "a1",
+      "defaultAnim": "idle",
+      "stats": {
+        "walkSpeed": "150",
+        "runSpeed": "150",
+        "scale": "1",
+        "configVariants": "18"
+      }
+    },
+    {
+      "id": "base_venom",
+      "name": "Quái Độc (Venom)",
+      "tier": "normal",
+      "tierLabel": "Quái thường",
+      "bundleFile": "battle_character_base_venom.ab",
+      "skelFile": "base_venom.skel",
+      "atlasFile": "base_venom.atlas",
+      "textureFile": "base_venom.png",
+      "textureSize": [
+        1024,
+        512
+      ],
+      "pma": false,
+      "spineVersion": "4.1.24",
+      "skins": [
+        "a1",
+        "a2",
+        "b1"
+      ],
+      "animations": [
+        {
+          "name": "attack_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_3",
+          "group": "attack"
+        },
+        {
+          "name": "attack_4",
+          "group": "attack"
+        },
+        {
+          "name": "come_1",
+          "group": "other"
+        },
+        {
+          "name": "dead",
+          "group": "hit_dead"
+        },
+        {
+          "name": "executed",
+          "group": "other"
+        },
+        {
+          "name": "float_1",
+          "group": "other"
+        },
+        {
+          "name": "float_2",
+          "group": "other"
+        },
+        {
+          "name": "hit",
+          "group": "hit_dead"
+        },
+        {
+          "name": "idle",
+          "group": "lobby"
+        },
+        {
+          "name": "kneel",
+          "group": "other"
+        },
+        {
+          "name": "stand",
+          "group": "lobby"
+        },
+        {
+          "name": "walk",
+          "group": "move"
+        }
+      ],
+      "defaultForm": "a1",
+      "defaultAnim": "idle",
+      "stats": {
+        "walkSpeed": "30",
+        "runSpeed": "200",
+        "scale": "1",
+        "configVariants": "9"
+      }
+    },
+    {
+      "id": "base_witch",
+      "name": "Phù Thủy (Witch)",
+      "tier": "normal",
+      "tierLabel": "Quái thường",
+      "bundleFile": "battle_character_base_witch.ab",
+      "skelFile": "base_witch.skel",
+      "atlasFile": "base_witch.atlas",
+      "textureFile": "base_witch.png",
+      "textureSize": [
+        2048,
+        1024
+      ],
+      "pma": false,
+      "spineVersion": "4.1.24",
+      "skins": [
+        "a1",
+        "b1",
+        "b2",
+        "c1",
+        "c2",
+        "d1",
+        "e1",
+        "e2",
+        "f1"
+      ],
+      "animations": [
+        {
+          "name": "attack_0",
+          "group": "attack"
+        },
+        {
+          "name": "attack_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_2_a",
+          "group": "attack"
+        },
+        {
+          "name": "attack_3",
+          "group": "attack"
+        },
+        {
+          "name": "attack_4_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_4_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_4_3",
+          "group": "attack"
+        },
+        {
+          "name": "attack_5_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_5_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_6",
+          "group": "attack"
+        },
+        {
+          "name": "attack_6_a",
+          "group": "attack"
+        },
+        {
+          "name": "attack_7",
+          "group": "attack"
+        },
+        {
+          "name": "come_1",
+          "group": "other"
+        },
+        {
+          "name": "dash_back",
+          "group": "move"
+        },
+        {
+          "name": "dash_back_2",
+          "group": "move"
+        },
+        {
+          "name": "dead",
+          "group": "hit_dead"
+        },
+        {
+          "name": "dead2",
+          "group": "hit_dead"
+        },
+        {
+          "name": "executed",
+          "group": "other"
+        },
+        {
+          "name": "float_1",
+          "group": "other"
+        },
+        {
+          "name": "float_2",
+          "group": "other"
+        },
+        {
+          "name": "hit",
+          "group": "hit_dead"
+        },
+        {
+          "name": "idle",
+          "group": "lobby"
+        },
+        {
+          "name": "idle_2",
+          "group": "lobby"
+        },
+        {
+          "name": "kneel",
+          "group": "other"
+        },
+        {
+          "name": "run",
+          "group": "move"
+        },
+        {
+          "name": "stand",
+          "group": "lobby"
+        },
+        {
+          "name": "walk",
+          "group": "move"
+        },
+        {
+          "name": "walk_2",
+          "group": "move"
+        },
+        {
+          "name": "walk_3",
+          "group": "move"
+        },
+        {
+          "name": "walk_4",
+          "group": "move"
+        }
+      ],
+      "defaultForm": "a1",
+      "defaultAnim": "idle",
+      "stats": {
+        "walkSpeed": "650",
+        "runSpeed": "650",
+        "scale": "1",
+        "configVariants": "36"
+      }
+    },
+    {
+      "id": "base_giant",
+      "name": "Quái Khổng Lồ (Giant)",
+      "tier": "normal",
+      "tierLabel": "Quái thường",
+      "bundleFile": "battle_character_base_giant.ab",
+      "skelFile": "base_giant.skel",
+      "atlasFile": "base_giant.atlas",
+      "textureFile": "base_giant.png",
+      "textureSize": [
+        1024,
+        512
+      ],
+      "pma": false,
+      "spineVersion": "4.1.24",
+      "skins": [
+        "a1",
+        "a2"
+      ],
+      "animations": [
+        {
+          "name": "attack_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_3",
+          "group": "attack"
+        },
+        {
+          "name": "come_1",
+          "group": "other"
+        },
+        {
+          "name": "come_2",
+          "group": "other"
+        },
+        {
+          "name": "come_3",
+          "group": "other"
+        },
+        {
+          "name": "dead",
+          "group": "hit_dead"
+        },
+        {
+          "name": "executed",
+          "group": "other"
+        },
+        {
+          "name": "float_1",
+          "group": "other"
+        },
+        {
+          "name": "float_2",
+          "group": "other"
+        },
+        {
+          "name": "hit",
+          "group": "hit_dead"
+        },
+        {
+          "name": "idle",
+          "group": "lobby"
+        },
+        {
+          "name": "kneel",
+          "group": "other"
+        },
+        {
+          "name": "run",
+          "group": "move"
+        },
+        {
+          "name": "stand",
+          "group": "lobby"
+        },
+        {
+          "name": "walk",
+          "group": "move"
+        },
+        {
+          "name": "walk_1x",
+          "group": "move"
+        },
+        {
+          "name": "walk_2x",
+          "group": "move"
+        },
+        {
+          "name": "walk_3x",
+          "group": "move"
+        },
+        {
+          "name": "walk_4x",
+          "group": "move"
+        },
+        {
+          "name": "walk_5x",
+          "group": "move"
+        }
+      ],
+      "defaultForm": "a1",
+      "defaultAnim": "idle",
+      "stats": {
+        "walkSpeed": "80",
+        "runSpeed": "800",
+        "scale": "1",
+        "configVariants": "3"
+      }
+    },
+    {
+      "id": "base_fireman",
+      "name": "Lính Cứu Hỏa (Fireman)",
+      "tier": "normal",
+      "tierLabel": "Quái thường",
+      "bundleFile": "battle_character_base_fireman.ab",
+      "skelFile": "base_fireman.skel",
+      "atlasFile": "base_fireman.atlas",
+      "textureFile": "base_fireman.png",
+      "textureSize": [
+        2048,
+        512
+      ],
+      "pma": false,
+      "spineVersion": "4.1",
+      "skins": [],
+      "animations": [],
+      "defaultForm": "default",
+      "defaultAnim": "idle",
+      "stats": {
+        "walkSpeed": "500",
+        "runSpeed": "200",
+        "scale": "1",
+        "configVariants": "4"
+      }
+    },
+    {
+      "id": "elite_fatkun",
+      "name": "Tinh Anh · Fatkun",
+      "tier": "elite",
+      "tierLabel": "Tinh anh",
+      "bundleFile": "battle_character_elite_fatkun.ab",
+      "skelFile": "elite_fatkun.skel",
+      "atlasFile": "elite_fatkun.atlas",
+      "textureFile": "elite_fatkun.png",
+      "textureSize": [
+        2048,
+        512
+      ],
+      "pma": false,
+      "spineVersion": "4.1.24",
+      "skins": [
+        "a1",
+        "a2",
+        "a3",
+        "a4",
+        "a4_1",
+        "b1",
+        "c1",
+        "d1"
+      ],
+      "animations": [
+        {
+          "name": "attack_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_3",
+          "group": "attack"
+        },
+        {
+          "name": "attack_4",
+          "group": "attack"
+        },
+        {
+          "name": "attack_5",
+          "group": "attack"
+        },
+        {
+          "name": "attack_6",
+          "group": "attack"
+        },
+        {
+          "name": "attack_7",
+          "group": "attack"
+        },
+        {
+          "name": "attack_8_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_8_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_8_3",
+          "group": "attack"
+        },
+        {
+          "name": "come",
+          "group": "lobby"
+        },
+        {
+          "name": "come_1",
+          "group": "other"
+        },
+        {
+          "name": "dead",
+          "group": "hit_dead"
+        },
+        {
+          "name": "executed",
+          "group": "other"
+        },
+        {
+          "name": "hit",
+          "group": "hit_dead"
+        },
+        {
+          "name": "idle",
+          "group": "lobby"
+        },
+        {
+          "name": "kneel",
+          "group": "other"
+        },
+        {
+          "name": "kneel2",
+          "group": "other"
+        },
+        {
+          "name": "run",
+          "group": "move"
+        },
+        {
+          "name": "walk",
+          "group": "move"
+        }
+      ],
+      "defaultForm": "a1",
+      "defaultAnim": "idle",
+      "stats": {
+        "walkSpeed": "40",
+        "runSpeed": "200",
+        "scale": "1.1",
+        "configVariants": "23"
+      }
+    },
+    {
+      "id": "elite_sawhead",
+      "name": "Tinh Anh · Đầu Cưa",
+      "tier": "elite",
+      "tierLabel": "Tinh anh",
+      "bundleFile": "battle_character_elite_sawhead.ab",
+      "skelFile": "elite_sawhead.skel",
+      "atlasFile": "elite_sawhead.atlas",
+      "textureFile": "elite_sawhead.png",
+      "textureSize": [
+        2048,
+        1024
+      ],
+      "pma": false,
+      "spineVersion": "4.1.24",
+      "skins": [
+        "a1",
+        "a2",
+        "a3",
+        "a4",
+        "a5",
+        "a6"
+      ],
+      "animations": [
+        {
+          "name": "attack_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_3_0",
+          "group": "attack"
+        },
+        {
+          "name": "attack_3_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_3_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_3_3",
+          "group": "attack"
+        },
+        {
+          "name": "attack_4",
+          "group": "attack"
+        },
+        {
+          "name": "come_1",
+          "group": "other"
+        },
+        {
+          "name": "come_a",
+          "group": "other"
+        },
+        {
+          "name": "dead",
+          "group": "hit_dead"
+        },
+        {
+          "name": "executed",
+          "group": "other"
+        },
+        {
+          "name": "float_1",
+          "group": "other"
+        },
+        {
+          "name": "float_2",
+          "group": "other"
+        },
+        {
+          "name": "hit",
+          "group": "hit_dead"
+        },
+        {
+          "name": "idle",
+          "group": "lobby"
+        },
+        {
+          "name": "kneel",
+          "group": "other"
+        },
+        {
+          "name": "run",
+          "group": "move"
+        },
+        {
+          "name": "stand",
+          "group": "lobby"
+        },
+        {
+          "name": "walk_1",
+          "group": "move"
+        }
+      ],
+      "defaultForm": "a1",
+      "defaultAnim": "idle",
+      "stats": {
+        "walkSpeed": "40",
+        "runSpeed": "200",
+        "scale": "1.2",
+        "configVariants": "15"
+      }
+    },
+    {
+      "id": "boss_woodtomb",
+      "name": "Boss · Mộ Gỗ",
+      "tier": "boss",
+      "tierLabel": "Boss",
+      "bundleFile": "battle_character_boss_woodtomb.ab",
+      "skelFile": "boss_woodtomb.skel",
+      "atlasFile": "boss_woodtomb.atlas",
+      "textureFile": "boss_woodtomb.png",
+      "textureSize": [
+        1893,
+        1906
+      ],
+      "pma": false,
+      "spineVersion": "4.1.24",
+      "skins": [],
+      "animations": [
+        {
+          "name": "attack_0",
+          "group": "attack"
+        },
+        {
+          "name": "attack_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_1_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_1_3",
+          "group": "attack"
+        },
+        {
+          "name": "attack_2_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_2_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_3",
+          "group": "attack"
+        },
+        {
+          "name": "attack_4",
+          "group": "attack"
+        },
+        {
+          "name": "attack_5",
+          "group": "attack"
+        },
+        {
+          "name": "attack_6",
+          "group": "attack"
+        },
+        {
+          "name": "attack_7",
+          "group": "attack"
+        },
+        {
+          "name": "come",
+          "group": "lobby"
+        },
+        {
+          "name": "come_1",
+          "group": "other"
+        },
+        {
+          "name": "dash_back",
+          "group": "move"
+        },
+        {
+          "name": "dead",
+          "group": "hit_dead"
+        },
+        {
+          "name": "executed",
+          "group": "other"
+        },
+        {
+          "name": "hit",
+          "group": "hit_dead"
+        },
+        {
+          "name": "idle",
+          "group": "lobby"
+        },
+        {
+          "name": "kneel",
+          "group": "other"
+        },
+        {
+          "name": "trash",
+          "group": "other"
+        },
+        {
+          "name": "walk",
+          "group": "move"
+        }
+      ],
+      "defaultForm": "default",
+      "defaultAnim": "idle",
+      "stats": {
+        "walkSpeed": "40",
+        "runSpeed": "200",
+        "scale": "1",
+        "configVariants": "5"
+      }
+    },
+    {
+      "id": "boss_sissiors",
+      "name": "Boss · Kéo",
+      "tier": "boss",
+      "tierLabel": "Boss",
+      "bundleFile": "battle_character_boss_sissiors.ab",
+      "skelFile": "boss_sissiors.skel",
+      "atlasFile": "boss_sissiors.atlas",
+      "textureFile": "boss_sissiors.png",
+      "textureSize": [
+        2048,
+        1024
+      ],
+      "pma": false,
+      "spineVersion": "4.1.24",
+      "skins": [],
+      "animations": [
+        {
+          "name": "attack_0",
+          "group": "attack"
+        },
+        {
+          "name": "attack_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_2_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_2_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_2_3",
+          "group": "attack"
+        },
+        {
+          "name": "attack_4_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_4_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_4_2_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_4_3",
+          "group": "attack"
+        },
+        {
+          "name": "attack_5_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_5_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_5_3",
+          "group": "attack"
+        },
+        {
+          "name": "attack_x",
+          "group": "attack"
+        },
+        {
+          "name": "come",
+          "group": "lobby"
+        },
+        {
+          "name": "come_1",
+          "group": "other"
+        },
+        {
+          "name": "dash_back",
+          "group": "move"
+        },
+        {
+          "name": "dash_front",
+          "group": "move"
+        },
+        {
+          "name": "dead",
+          "group": "hit_dead"
+        },
+        {
+          "name": "executed",
+          "group": "other"
+        },
+        {
+          "name": "hit",
+          "group": "hit_dead"
+        },
+        {
+          "name": "idle",
+          "group": "lobby"
+        },
+        {
+          "name": "kneel",
+          "group": "other"
+        },
+        {
+          "name": "walk",
+          "group": "move"
+        }
+      ],
+      "defaultForm": "default",
+      "defaultAnim": "idle",
+      "stats": {
+        "walkSpeed": "40",
+        "runSpeed": "200",
+        "scale": "1",
+        "configVariants": "5"
+      }
+    },
+    {
+      "id": "boss_berserker",
+      "name": "Boss · Cuồng Chiến",
+      "tier": "boss",
+      "tierLabel": "Boss",
+      "bundleFile": "battle_character_boss_berserker.ab",
+      "skelFile": "boss_berserker.skel",
+      "atlasFile": "boss_berserker.atlas",
+      "textureFile": "boss_berserker.png",
+      "textureSize": [
+        2048,
+        2048
+      ],
+      "pma": false,
+      "spineVersion": "4.1.24",
+      "skins": [],
+      "animations": [
+        {
+          "name": "attack_0",
+          "group": "attack"
+        },
+        {
+          "name": "attack_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_3",
+          "group": "attack"
+        },
+        {
+          "name": "attack_3_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_4",
+          "group": "attack"
+        },
+        {
+          "name": "attack_4_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_5",
+          "group": "attack"
+        },
+        {
+          "name": "attack_6",
+          "group": "attack"
+        },
+        {
+          "name": "attack_7_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_7_2",
+          "group": "attack"
+        },
+        {
+          "name": "come",
+          "group": "lobby"
+        },
+        {
+          "name": "come_1",
+          "group": "other"
+        },
+        {
+          "name": "dash_front",
+          "group": "move"
+        },
+        {
+          "name": "dead",
+          "group": "hit_dead"
+        },
+        {
+          "name": "executed",
+          "group": "other"
+        },
+        {
+          "name": "hit",
+          "group": "hit_dead"
+        },
+        {
+          "name": "idle",
+          "group": "lobby"
+        },
+        {
+          "name": "kneel",
+          "group": "other"
+        },
+        {
+          "name": "walk",
+          "group": "move"
+        }
+      ],
+      "defaultForm": "default",
+      "defaultAnim": "idle",
+      "stats": {
+        "walkSpeed": "700",
+        "runSpeed": "700",
+        "scale": "1",
+        "configVariants": "4"
+      }
+    },
+    {
+      "id": "boss_power",
+      "name": "Boss · Power",
+      "tier": "boss",
+      "tierLabel": "Boss",
+      "bundleFile": "battle_character_boss_power.ab",
+      "skelFile": "boss_power.skel",
+      "atlasFile": "boss_power.atlas",
+      "textureFile": "boss_power.png",
+      "textureSize": [
+        2048,
+        1024
+      ],
+      "pma": true,
+      "spineVersion": "4.1.24",
+      "skins": [],
+      "animations": [
+        {
+          "name": "attack_0",
+          "group": "attack"
+        },
+        {
+          "name": "attack_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_3",
+          "group": "attack"
+        },
+        {
+          "name": "attack_4",
+          "group": "attack"
+        },
+        {
+          "name": "come",
+          "group": "lobby"
+        },
+        {
+          "name": "come_1",
+          "group": "other"
+        },
+        {
+          "name": "dead_a",
+          "group": "hit_dead"
+        },
+        {
+          "name": "dead_b",
+          "group": "hit_dead"
+        },
+        {
+          "name": "dead_c",
+          "group": "hit_dead"
+        },
+        {
+          "name": "dead_d",
+          "group": "hit_dead"
+        },
+        {
+          "name": "executed",
+          "group": "other"
+        },
+        {
+          "name": "flash_in",
+          "group": "move"
+        },
+        {
+          "name": "flash_out",
+          "group": "move"
+        },
+        {
+          "name": "flash_out_1",
+          "group": "move"
+        },
+        {
+          "name": "hit",
+          "group": "hit_dead"
+        },
+        {
+          "name": "idle",
+          "group": "lobby"
+        },
+        {
+          "name": "kneel",
+          "group": "other"
+        },
+        {
+          "name": "walk",
+          "group": "move"
+        }
+      ],
+      "defaultForm": "default",
+      "defaultAnim": "idle",
+      "stats": {
+        "walkSpeed": "300",
+        "runSpeed": "300",
+        "scale": "1.1",
+        "configVariants": "9"
+      }
+    },
+    {
+      "id": "boss_faker",
+      "name": "Boss · Faker",
+      "tier": "boss",
+      "tierLabel": "Boss",
+      "bundleFile": "battle_character_boss_faker.ab",
+      "skelFile": "boss_faker.skel",
+      "atlasFile": "boss_faker.atlas",
+      "textureFile": "boss_faker.png",
+      "textureSize": [
+        2048,
+        1024
+      ],
+      "pma": false,
+      "spineVersion": "4.1.24",
+      "skins": [
+        "a1",
+        "a2"
+      ],
+      "animations": [
+        {
+          "name": "attack_0",
+          "group": "attack"
+        },
+        {
+          "name": "attack_0_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_0_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_0_3",
+          "group": "attack"
+        },
+        {
+          "name": "attack_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_3_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_3_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_4_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_4_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_5_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_5_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_5_3",
+          "group": "attack"
+        },
+        {
+          "name": "attack_6",
+          "group": "attack"
+        },
+        {
+          "name": "attack_7",
+          "group": "attack"
+        },
+        {
+          "name": "attack_execute",
+          "group": "attack"
+        },
+        {
+          "name": "attack_skill_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_skill_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_skill_3",
+          "group": "attack"
+        },
+        {
+          "name": "attack_skill_7",
+          "group": "attack"
+        },
+        {
+          "name": "attack_skill_8",
+          "group": "attack"
+        },
+        {
+          "name": "attack_skill_9",
+          "group": "attack"
+        },
+        {
+          "name": "attack_x1a",
+          "group": "attack"
+        },
+        {
+          "name": "attack_x2a",
+          "group": "attack"
+        },
+        {
+          "name": "attack_x4a",
+          "group": "attack"
+        },
+        {
+          "name": "attack_x5a",
+          "group": "attack"
+        },
+        {
+          "name": "attack_x6a",
+          "group": "attack"
+        },
+        {
+          "name": "come_1",
+          "group": "other"
+        },
+        {
+          "name": "dash_front",
+          "group": "move"
+        },
+        {
+          "name": "dead",
+          "group": "hit_dead"
+        },
+        {
+          "name": "dead_a",
+          "group": "hit_dead"
+        },
+        {
+          "name": "dead_b",
+          "group": "hit_dead"
+        },
+        {
+          "name": "dead_back",
+          "group": "hit_dead"
+        },
+        {
+          "name": "dead_back_2",
+          "group": "hit_dead"
+        },
+        {
+          "name": "executed",
+          "group": "other"
+        },
+        {
+          "name": "float_1",
+          "group": "other"
+        },
+        {
+          "name": "float_2",
+          "group": "other"
+        },
+        {
+          "name": "hit",
+          "group": "hit_dead"
+        },
+        {
+          "name": "hit_block",
+          "group": "hit_dead"
+        },
+        {
+          "name": "idle",
+          "group": "lobby"
+        },
+        {
+          "name": "idle_",
+          "group": "other"
+        },
+        {
+          "name": "kneel",
+          "group": "other"
+        },
+        {
+          "name": "run",
+          "group": "move"
+        },
+        {
+          "name": "stairs_off",
+          "group": "other"
+        },
+        {
+          "name": "stairs_on",
+          "group": "other"
+        },
+        {
+          "name": "stand",
+          "group": "lobby"
+        },
+        {
+          "name": "ult_2",
+          "group": "attack"
+        },
+        {
+          "name": "walk",
+          "group": "move"
+        },
+        {
+          "name": "walk_off",
+          "group": "move"
+        }
+      ],
+      "defaultForm": "a1",
+      "defaultAnim": "idle",
+      "stats": {
+        "walkSpeed": "100",
+        "runSpeed": "650",
+        "scale": "1",
+        "configVariants": "5"
+      }
+    },
+    {
+      "id": "boss_magician",
+      "name": "Boss · Pháp Sư",
+      "tier": "boss",
+      "tierLabel": "Boss",
+      "bundleFile": "battle_character_boss_magician.ab",
+      "skelFile": "boss_magician.skel",
+      "atlasFile": "boss_magician.atlas",
+      "textureFile": "boss_magician.png",
+      "textureSize": [
+        1024,
+        512
+      ],
+      "pma": false,
+      "spineVersion": "4.1.24",
+      "skins": [
+        "a1",
+        "a2"
+      ],
+      "animations": [
+        {
+          "name": "attack_0",
+          "group": "attack"
+        },
+        {
+          "name": "attack_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_3",
+          "group": "attack"
+        },
+        {
+          "name": "attack_3_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_4",
+          "group": "attack"
+        },
+        {
+          "name": "attack_5_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_5_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_6",
+          "group": "attack"
+        },
+        {
+          "name": "attack_7_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_7_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_7_3",
+          "group": "attack"
+        },
+        {
+          "name": "come_1",
+          "group": "other"
+        },
+        {
+          "name": "dash",
+          "group": "move"
+        },
+        {
+          "name": "dash_1",
+          "group": "move"
+        },
+        {
+          "name": "dead",
+          "group": "hit_dead"
+        },
+        {
+          "name": "dead_a1",
+          "group": "hit_dead"
+        },
+        {
+          "name": "dead_back",
+          "group": "hit_dead"
+        },
+        {
+          "name": "executed",
+          "group": "other"
+        },
+        {
+          "name": "hit",
+          "group": "hit_dead"
+        },
+        {
+          "name": "idle",
+          "group": "lobby"
+        },
+        {
+          "name": "kneel",
+          "group": "other"
+        },
+        {
+          "name": "walk",
+          "group": "move"
+        }
+      ],
+      "defaultForm": "a1",
+      "defaultAnim": "idle",
+      "stats": {
+        "walkSpeed": "40",
+        "runSpeed": "40",
+        "scale": "1",
+        "configVariants": "7"
+      }
+    }
+  ]
+}

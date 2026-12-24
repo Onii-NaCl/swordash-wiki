@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {
@@ -15,9 +15,23 @@ import {
   Tag,
   Trash2,
 } from 'lucide-react';
-import type { CardGridData, CardGridItem, WikiBlock, WikiPage } from '../types/wiki';
+import type {
+  CardGridData,
+  CardGridItem,
+  CharacterModelData,
+  GalleryData,
+  MonsterModelData,
+  PetModelData,
+  WikiBlock,
+  WikiPage,
+} from '../types/wiki';
 import { WikiIcon } from '../lib/icons';
 import type { ProgressMap } from '../lib/storage';
+import { GalleryView } from '../components/blocks/BlockRenderer';
+
+const CharacterModelBlock = lazy(() => import('../components/blocks/CharacterModelBlock'));
+const PetModelBlock = lazy(() => import('../components/blocks/PetModelBlock'));
+const MonsterModelBlock = lazy(() => import('../components/blocks/MonsterModelBlock'));
 
 export function ItemDetailPage({
   page,
@@ -237,39 +251,28 @@ export function ItemDetailPage({
         </section>
       )}
 
-      {/* Stats + Extra Custom Fields */}
-      {(item.stats?.length > 0 || schema.some((f) => f.showInHero === false && item.customFields?.[f.id])) && (
+      {/* Extra Custom Fields (compact cards if any hidden-from-hero fields exist) */}
+      {schema.some((f) => f.showInHero === false && item.customFields?.[f.id]) && (
         <section className="sw-glass-card">
-          <h2 className="sw-block-title" style={{ marginBottom: 12 }}>Bảng thông số chi tiết</h2>
-          <div className="sw-table-wrap">
-            <table className="sw-table">
-              <tbody>
-                {(item.stats ?? []).map((st, idx) => (
-                  <tr key={`st_${idx}`}>
-                    <td className="sw-muted" style={{ fontWeight: 600, width: '36%' }}>{st.label}</td>
-                    <td className="sw-mono" style={{ fontWeight: 600 }}>{st.value}</td>
-                  </tr>
-                ))}
-                {schema
-                  .filter((f) => f.showInHero === false && item.customFields?.[f.id])
-                  .map((f) => (
-                    <tr key={`cf_${f.id}`}>
-                      <td className="sw-muted" style={{ fontWeight: 600, width: '36%' }}>{f.label}</td>
-                      <td>{item.customFields![f.id]}</td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
+          <div className="sw-stats-compact-grid">
+            {schema
+              .filter((f) => f.showInHero === false && item.customFields?.[f.id])
+              .map((f) => (
+                <div key={`cf_${f.id}`} className="sw-monster-subcard">
+                  <div className="sw-meta-label">{f.label}</div>
+                  <div style={{ fontWeight: 600, fontSize: 13.5 }}>{item.customFields![f.id]}</div>
+                </div>
+              ))}
           </div>
         </section>
       )}
 
-      {/* Description & Notes */}
+      {/* Specs (formerly Description) & Notes */}
       {(item.description || item.notes) && (
         <section className="sw-glass-card">
           {item.description && (
             <div style={{ marginBottom: item.notes ? 18 : 0 }}>
-              <h2 className="sw-block-title" style={{ marginBottom: 8 }}>Mô tả chi tiết</h2>
+              <h2 className="sw-block-title" style={{ marginBottom: 8 }}>Thông số</h2>
               <div className="sw-md">
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{item.description}</ReactMarkdown>
               </div>
@@ -285,6 +288,44 @@ export function ItemDetailPage({
           )}
         </section>
       )}
+
+      {/* Embedded Extra Blocks (Gallery / Character / Pet / Monster Model) */}
+      {(item.extraBlocks ?? []).map((eb) => (
+        <section key={eb.id} className="sw-glass-card">
+          {eb.title && <h2 className="sw-block-title" style={{ marginBottom: 10 }}>{eb.title}</h2>}
+          {eb.type === 'gallery' && (
+            <GalleryView data={eb.data as unknown as GalleryData} />
+          )}
+          {eb.type === 'character-model' && (
+            <Suspense fallback={<div className="sw-empty">Đang nạp model nhân vật...</div>}>
+              <CharacterModelBlock
+                blockId={`item_${item.id}_${eb.id}`}
+                data={eb.data as unknown as CharacterModelData}
+                progress={progress}
+                onToggleProgress={onToggleProgress}
+              />
+            </Suspense>
+          )}
+          {eb.type === 'pet-model' && (
+            <Suspense fallback={<div className="sw-empty">Đang nạp model Pet...</div>}>
+              <PetModelBlock
+                blockId={`item_${item.id}_${eb.id}`}
+                data={eb.data as unknown as PetModelData}
+                progress={progress}
+                onToggleProgress={onToggleProgress}
+              />
+            </Suspense>
+          )}
+          {eb.type === 'monster-model' && (
+            <Suspense fallback={<div className="sw-empty">Đang nạp model quái...</div>}>
+              <MonsterModelBlock
+                blockId={`item_${item.id}_${eb.id}`}
+                data={eb.data as unknown as MonsterModelData}
+              />
+            </Suspense>
+          )}
+        </section>
+      ))}
     </div>
   );
 }

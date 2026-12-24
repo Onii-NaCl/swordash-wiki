@@ -1057,8 +1057,38 @@ button {
 }
 
 .sw-wardrobe-layout.is-picker-hidden,
-.sw-wardrobe-layout.is-compact.is-picker-hidden {
+.sw-wardrobe-layout.is-compact.is-picker-hidden,
+.sw-wardrobe-layout.is-only-model {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.sw-monster-stage-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sw-monster-subcard {
+  background: var(--surface-tile);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.sw-embedded-block-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  background: var(--surface-tile);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sw-stats-compact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 8px;
 }
 
 .sw-spine-stage-card {

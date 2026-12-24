@@ -26,6 +26,7 @@ import type {
   FilterBarData,
   GalleryData,
   MarkdownData,
+  MonsterModelData,
   NavTilesData,
   PetModelData,
   TabsAccordionData,
@@ -36,6 +37,7 @@ import { normalizeVi, type ProgressMap } from '../../lib/storage';
 
 const CharacterModelBlock = lazy(() => import('./CharacterModelBlock'));
 const PetModelBlock = lazy(() => import('./PetModelBlock'));
+const MonsterModelBlock = lazy(() => import('./MonsterModelBlock'));
 
 export interface PageFilterState {
   query: string;
@@ -120,6 +122,15 @@ export function BlockRenderer({
             data={block.data as unknown as PetModelData}
             progress={progress}
             onToggleProgress={onToggleProgress}
+          />
+        </Suspense>
+      );
+    case 'monster-model':
+      return (
+        <Suspense fallback={<div className="sw-empty">Đang nạp Model Quái Spine 4.1...</div>}>
+          <MonsterModelBlock
+            blockId={block.id}
+            data={block.data as unknown as MonsterModelData}
           />
         </Suspense>
       );
@@ -612,7 +623,7 @@ function TabsAccordionView({
   );
 }
 
-function GalleryView({ data }: { data: GalleryData }) {
+export function GalleryView({ data }: { data: GalleryData }) {
   const items = data.items ?? [];
   const [lightbox, setLightbox] = useState<string | null>(null);
   if (items.length === 0) return <div className="sw-empty">Chưa có hình ảnh nào. Bật Chỉnh sửa để tải ảnh lên hoặc dán URL.</div>;

@@ -19,7 +19,8 @@ export type BlockType =
   | 'compare'
   | 'callout'
   | 'character-model'
-  | 'pet-model';
+  | 'pet-model'
+  | 'monster-model';
 
 export interface WikiPage {
   id: string;
@@ -153,8 +154,16 @@ export interface CardGridItem {
   stats: CardStatRow[];
   variants?: CardVariant[];
   customFields?: Record<string, string>;
+  extraBlocks?: EmbeddedItemBlock[];
   linkUrl?: string;
   trackable?: boolean;
+}
+
+export interface EmbeddedItemBlock {
+  id: string;
+  type: 'gallery' | 'character-model' | 'pet-model' | 'monster-model';
+  title: string;
+  data: Record<string, unknown>;
 }
 
 export interface CardGridData {
@@ -244,6 +253,7 @@ export interface CharacterModelData {
   showModItems?: boolean;
   showControlsByDefault?: boolean;
   showPickerByDefault?: boolean;
+  onlyModel?: boolean;
   autoPlay?: boolean;
   stageHeight?: number;
   skinOverrides?: Record<string, SkinOverrideMeta>;
@@ -257,9 +267,23 @@ export interface PetModelData {
   defaultAnim: string;
   showControlsByDefault?: boolean;
   showPickerByDefault?: boolean;
+  onlyModel?: boolean;
   autoPlay?: boolean;
   stageHeight?: number;
   petOverrides?: Record<string, SkinOverrideMeta>;
+  animOverrides?: Record<string, SkinOverrideMeta>;
+}
+
+export interface MonsterModelData {
+  monsterId: string;
+  defaultForm: string;
+  defaultAnim: string;
+  showControlsByDefault?: boolean;
+  onlyModel?: boolean;
+  autoPlay?: boolean;
+  stageHeight?: number;
+  monsterOverride?: SkinOverrideMeta;
+  formOverrides?: Record<string, SkinOverrideMeta>;
   animOverrides?: Record<string, SkinOverrideMeta>;
 }
 

@@ -10,7 +10,7 @@ import {
 const VALID_BLOCK_TYPES = new Set([
   'nav-tiles', 'filter-bar', 'card-grid', 'data-table',
   'markdown', 'checklist', 'tabs-accordion', 'gallery',
-  'compare', 'callout', 'character-model', 'pet-model',
+  'compare', 'callout', 'character-model', 'pet-model', 'monster-model',
 ]);
 
 function sanitizeIconUrl(raw: unknown): string {

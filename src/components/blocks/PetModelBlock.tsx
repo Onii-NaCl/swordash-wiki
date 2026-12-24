@@ -253,6 +253,49 @@ export default function PetModelBlock({
   const stageH = data.stageHeight ?? 440;
   const hasSpine = Boolean(curBundle && curPet?.spineSkin);
 
+  if (data.onlyModel) {
+    return (
+      <div className="sw-wardrobe-layout is-only-model">
+        <div className="sw-spine-stage-wrap">
+          {hasSpine && curBundle ? (
+            <SpineCanvasStage
+              basePath="./assets/pets/spine/"
+              skinName={curPet!.spineSkin!}
+              weaponName="none"
+              animName={data.defaultAnim || selectedAnim}
+              playing={playing}
+              speed={speed}
+              loopDelay={loopDelay}
+              flipX={flipX}
+              zoom={zoom}
+              panX={pan.x}
+              panY={pan.y}
+              height={stageH}
+              pma={curBundle.pma}
+              skelFile={curBundle.skelFile}
+              atlasFile={curBundle.atlasFile}
+              textureFile={curBundle.textureFile}
+              preloadBundles={preloadBundles}
+              loadingText="Đang tải model Pet Spine 4.1..."
+              onPanDelta={(dx, dy) => setPan((prev) => ({ x: prev.x + dx, y: prev.y + dy }))}
+            />
+          ) : (
+            <div className="sw-pet-drone-stage" style={{ height: stageH }}>
+              {curPet?.iconFile && (
+                <img
+                  src={`./assets/pets/icons/${curPet.iconFile}`}
+                  alt={curPet.name}
+                  className="sw-pet-drone-img"
+                />
+              )}
+              <div className="sw-pet-drone-pedestal" />
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={`sw-wardrobe-layout ${isCompact ? 'is-compact' : ''} ${!pickerOpen ? 'is-picker-hidden' : ''}`}>
       {/* Left: Spine 4.1 Animated Pet Stage or Type-B Drone Stage */}
