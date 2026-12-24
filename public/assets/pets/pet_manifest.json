@@ -1,0 +1,338 @@
+{
+  "bundles": {
+    "marksman": {
+      "skelFile": "assist_a_marksman.skel",
+      "atlasFile": "assist_a_marksman.atlas",
+      "textureFile": "assist_a_marksman.png",
+      "textureSize": [
+        2048,
+        512
+      ],
+      "pma": false,
+      "slotCount": 9,
+      "spineVersion": "4.1.24",
+      "animations": [
+        {
+          "name": "attack_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_3",
+          "group": "attack"
+        },
+        {
+          "name": "attack_reload",
+          "group": "attack"
+        },
+        {
+          "name": "come",
+          "group": "lobby"
+        },
+        {
+          "name": "dead",
+          "group": "other"
+        },
+        {
+          "name": "down",
+          "group": "move"
+        },
+        {
+          "name": "flash_in",
+          "group": "move"
+        },
+        {
+          "name": "flash_out",
+          "group": "move"
+        },
+        {
+          "name": "hit",
+          "group": "other"
+        },
+        {
+          "name": "idle",
+          "group": "lobby"
+        },
+        {
+          "name": "levelup",
+          "group": "lobby"
+        },
+        {
+          "name": "run",
+          "group": "move"
+        },
+        {
+          "name": "walk",
+          "group": "move"
+        },
+        {
+          "name": "walk_off",
+          "group": "move"
+        }
+      ]
+    },
+    "dandelion": {
+      "skelFile": "unit_npc_1.skel",
+      "atlasFile": "unit_npc_1.atlas",
+      "textureFile": "unit_npc_1.png",
+      "textureSize": [
+        512,
+        512
+      ],
+      "pma": false,
+      "slotCount": 24,
+      "spineVersion": "4.1.24",
+      "animations": [
+        {
+          "name": "attack_1",
+          "group": "attack"
+        },
+        {
+          "name": "attack_2",
+          "group": "attack"
+        },
+        {
+          "name": "attack_3",
+          "group": "attack"
+        },
+        {
+          "name": "attack_reload",
+          "group": "attack"
+        },
+        {
+          "name": "dead",
+          "group": "other"
+        },
+        {
+          "name": "float_1",
+          "group": "move"
+        },
+        {
+          "name": "float_2",
+          "group": "move"
+        },
+        {
+          "name": "hit",
+          "group": "other"
+        },
+        {
+          "name": "idle",
+          "group": "lobby"
+        },
+        {
+          "name": "run",
+          "group": "move"
+        },
+        {
+          "name": "walk",
+          "group": "move"
+        }
+      ]
+    },
+    "turtle": {
+      "skelFile": "assist_a_turtle.skel",
+      "atlasFile": "assist_a_turtle.atlas",
+      "textureFile": "assist_a_turtle.png",
+      "textureSize": [
+        512,
+        128
+      ],
+      "pma": false,
+      "slotCount": 4,
+      "spineVersion": "4.1.23",
+      "animations": [
+        {
+          "name": "attack_1",
+          "group": "attack"
+        },
+        {
+          "name": "come",
+          "group": "lobby"
+        },
+        {
+          "name": "dead",
+          "group": "other"
+        },
+        {
+          "name": "down",
+          "group": "move"
+        },
+        {
+          "name": "hit",
+          "group": "other"
+        },
+        {
+          "name": "idle",
+          "group": "lobby"
+        },
+        {
+          "name": "walk",
+          "group": "move"
+        },
+        {
+          "name": "walk_off",
+          "group": "move"
+        }
+      ]
+    }
+  },
+  "pets": [
+    {
+      "id": "assist_1",
+      "name": "Thỏ",
+      "enName": "Two to Two",
+      "petType": 1,
+      "groupLabel": "Hệ A · Súng máy",
+      "iconFile": "ui_ass_a_1.png",
+      "bundle": "marksman",
+      "spineSkin": "a1",
+      "defaultAnim": "idle",
+      "skill": "Bắn nhanh và làm chậm kẻ địch Tốc độ di chuyển đi 50%, trong 1 giây",
+      "source": "Gacha Pet / Cửa hàng",
+      "maxEnergy": 100
+    },
+    {
+      "id": "assist_2",
+      "name": "Gấu Trúc Đỏ",
+      "enName": "NS Civet",
+      "petType": 1,
+      "groupLabel": "Hệ A · Bắn tỉa",
+      "iconFile": "ui_ass_a_2.png",
+      "bundle": "marksman",
+      "spineSkin": "a2",
+      "defaultAnim": "idle",
+      "skill": "Có tầm xa và 10% Tỷ lệ CRIT, nhưng bắn chậm",
+      "source": "Gacha Pet / Cửa hàng",
+      "maxEnergy": 100
+    },
+    {
+      "id": "assist_3",
+      "name": "Gấu Nhỏ",
+      "enName": "Trolling",
+      "petType": 1,
+      "groupLabel": "Hệ A · Shotgun",
+      "iconFile": "ui_ass_a_3.png",
+      "bundle": "marksman",
+      "spineSkin": "a3",
+      "defaultAnim": "idle",
+      "skill": "Bắn một loạt 3 viên đạn gần nhau, với 10% cơ hội khiến kẻ địch độ_độc_hại, tăng DMG mà họ nhận thêm 10%, trong 2 giây",
+      "source": "Gacha Pet / Cửa hàng",
+      "maxEnergy": 100
+    },
+    {
+      "id": "assist_4",
+      "name": "Bồ Công Anh",
+      "enName": "Dandelion",
+      "petType": 1,
+      "groupLabel": "Hệ A · Bồ Công Anh",
+      "iconFile": "ui_ass_a_4.png",
+      "bundle": "dandelion",
+      "spineSkin": "f1",
+      "defaultAnim": "idle",
+      "skill": "Chiến đấu tầm xa (Hero/NPC)",
+      "source": "Tài nguyên trong game (assist_a_m_1)",
+      "maxEnergy": 100
+    },
+    {
+      "id": "assist_5",
+      "name": "Rùa",
+      "enName": "Chef Turtle",
+      "petType": 1,
+      "groupLabel": "Hệ A · Rùa đầu bếp",
+      "iconFile": "ui_ass_a_5.png",
+      "bundle": "turtle",
+      "spineSkin": "a1",
+      "defaultAnim": "idle",
+      "skill": "Trợ chiến hỗ trợ hồi phục",
+      "source": "Tài nguyên trong game (assist_a_heal)",
+      "maxEnergy": 100
+    },
+    {
+      "id": "assist_6",
+      "name": "Hệ B · Tấn công α",
+      "enName": "B·Tấn công α",
+      "petType": 2,
+      "groupLabel": "Hệ B · Tấn công α",
+      "iconFile": "ui_ass_b_1.png",
+      "bundle": null,
+      "spineSkin": null,
+      "defaultAnim": "idle",
+      "skill": "Tăng Tấn công vĩnh viễn cho nhân vật",
+      "source": "Cửa hàng / Sự kiện",
+      "maxEnergy": 100
+    },
+    {
+      "id": "assist_7",
+      "name": "Hệ B · Tấn công β",
+      "enName": "B·Tấn công β",
+      "petType": 2,
+      "groupLabel": "Hệ B · Tấn công β",
+      "iconFile": "ui_ass_b_2.png",
+      "bundle": null,
+      "spineSkin": null,
+      "defaultAnim": "idle",
+      "skill": "Tăng mạnh Tấn công cho nhân vật",
+      "source": "Cửa hàng / Sự kiện",
+      "maxEnergy": 100
+    },
+    {
+      "id": "assist_8",
+      "name": "Hệ B · Chí mạng DMG α",
+      "enName": "B·Chí mạng DMG α",
+      "petType": 2,
+      "groupLabel": "Hệ B · ST Chí mạng α",
+      "iconFile": "ui_ass_b_3.png",
+      "bundle": null,
+      "spineSkin": null,
+      "defaultAnim": "idle",
+      "skill": "Tăng Sát thương Chí mạng",
+      "source": "Cửa hàng / Sự kiện",
+      "maxEnergy": 100
+    },
+    {
+      "id": "assist_9",
+      "name": "Hệ B · Chí mạng DMG β",
+      "enName": "B·Chí mạng DMG β",
+      "petType": 2,
+      "groupLabel": "Hệ B · ST Chí mạng β",
+      "iconFile": "ui_ass_b_4.png",
+      "bundle": null,
+      "spineSkin": null,
+      "defaultAnim": "idle",
+      "skill": "Tăng mạnh Sát thương Chí mạng",
+      "source": "Cửa hàng / Sự kiện",
+      "maxEnergy": 100
+    },
+    {
+      "id": "assist_10",
+      "name": "Hệ B · HP α",
+      "enName": "B·HP α",
+      "petType": 2,
+      "groupLabel": "Hệ B · Máu tối đa α",
+      "iconFile": "ui_ass_b_5.png",
+      "bundle": null,
+      "spineSkin": null,
+      "defaultAnim": "idle",
+      "skill": "Tăng Máu tối đa",
+      "source": "Cửa hàng / Sự kiện",
+      "maxEnergy": 100
+    },
+    {
+      "id": "assist_11",
+      "name": "Hệ B · HP β",
+      "enName": "B·HP β",
+      "petType": 2,
+      "groupLabel": "Hệ B · Máu tối đa β",
+      "iconFile": "ui_ass_b_6.png",
+      "bundle": null,
+      "spineSkin": null,
+      "defaultAnim": "idle",
+      "skill": "Tăng mạnh Máu tối đa",
+      "source": "Cửa hàng / Sự kiện",
+      "maxEnergy": 100
+    }
+  ]
+}

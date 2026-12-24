@@ -23,7 +23,7 @@ export const THEME_OPTIONS: ThemeOption[] = [
   {
     id: 'sky-night',
     name: 'Sky Night',
-    description: 'Kính mờ xanh đêm giống Sky Planner',
+    description: 'Kính mờ xanh đêm thủy tinh',
     preview: ['#1C273A', '#283043', '#889880'],
   },
   {

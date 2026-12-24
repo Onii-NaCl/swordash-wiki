@@ -27,6 +27,7 @@ import type {
   GalleryData,
   MarkdownData,
   NavTilesData,
+  PetModelData,
   TabsAccordionData,
   WikiBlock,
 } from '../../types/wiki';
@@ -34,6 +35,7 @@ import { WikiIcon } from '../../lib/icons';
 import { normalizeVi, type ProgressMap } from '../../lib/storage';
 
 const CharacterModelBlock = lazy(() => import('./CharacterModelBlock'));
+const PetModelBlock = lazy(() => import('./PetModelBlock'));
 
 export interface PageFilterState {
   query: string;
@@ -105,6 +107,17 @@ export function BlockRenderer({
           <CharacterModelBlock
             blockId={block.id}
             data={block.data as unknown as CharacterModelData}
+            progress={progress}
+            onToggleProgress={onToggleProgress}
+          />
+        </Suspense>
+      );
+    case 'pet-model':
+      return (
+        <Suspense fallback={<div className="sw-empty">Đang nạp Model Pet Spine 4.1...</div>}>
+          <PetModelBlock
+            blockId={block.id}
+            data={block.data as unknown as PetModelData}
             progress={progress}
             onToggleProgress={onToggleProgress}
           />
@@ -604,29 +617,18 @@ function GalleryView({ data }: { data: GalleryData }) {
   const [lightbox, setLightbox] = useState<string | null>(null);
   if (items.length === 0) return <div className="sw-empty">Chưa có hình ảnh nào. Bật Chỉnh sửa để tải ảnh lên hoặc dán URL.</div>;
 
+  const cols = data.columns === 1 || data.columns === 2 || data.columns === 3 || data.columns === 4 ? data.columns : 3;
+
   return (
     <>
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: `repeat(auto-fill, minmax(${data.columns === 2 ? 240 : data.columns === 4 ? 140 : 185}px, 1fr))`,
-          gap: 10,
-        }}
-      >
+      <div className="sw-gallery-grid" data-cols={cols}>
         {items.map((it) => (
           <figure
             key={it.id}
-            style={{
-              margin: 0,
-              borderRadius: 10,
-              overflow: 'hidden',
-              border: '1px solid var(--border)',
-              background: 'var(--surface-tile)',
-              cursor: 'zoom-in',
-            }}
+            className="sw-gallery-item"
             onClick={() => setLightbox(it.url)}
           >
-            <img src={it.url} alt={it.caption} style={{ width: '100%', height: 150, objectFit: 'cover', display: 'block' }} />
+            <img src={it.url} alt={it.caption} />
             {it.caption && (
               <figcaption style={{ padding: '6px 8px', fontSize: 12, color: 'var(--text-secondary)' }}>
                 {it.caption}

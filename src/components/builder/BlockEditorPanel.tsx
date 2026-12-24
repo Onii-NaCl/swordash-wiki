@@ -12,6 +12,7 @@ import type {
   GalleryData,
   MarkdownData,
   NavTilesData,
+  PetModelData,
   SkinOverrideMeta,
   TabsAccordionData,
   WikiBlock,
@@ -21,6 +22,7 @@ import { genId } from '../../lib/storage';
 import { uploadWikiImage } from '../../lib/wikiClient';
 import { SchemaModal } from './SchemaModal';
 import { loadHero01Manifest, type Hero01Manifest } from '../blocks/CharacterModelBlock';
+import { loadPetManifest, type PetManifest } from '../blocks/PetModelBlock';
 
 export function BlockEditorPanel({
   block,
@@ -117,6 +119,12 @@ export function BlockEditorPanel({
       {block.type === 'character-model' && (
         <CharacterModelEditor
           data={data as unknown as CharacterModelData}
+          onChange={(d) => setData(d as unknown as Record<string, unknown>)}
+        />
+      )}
+      {block.type === 'pet-model' && (
+        <PetModelEditor
+          data={data as unknown as PetModelData}
           onChange={(d) => setData(d as unknown as Record<string, unknown>)}
         />
       )}
@@ -273,7 +281,7 @@ function CardGridEditor({
           value={data.tileSize ?? 'icon'}
           onChange={(e) => onChange({ ...data, tileSize: e.target.value as CardGridData['tileSize'] })}
         >
-          <option value="icon">Ô icon gọn 68×68 (giống Sky Planner)</option>
+          <option value="icon">Ô icon gọn 68×68</option>
           <option value="compact">Nhỏ gọn 92px</option>
           <option value="normal">Vừa 126px</option>
           <option value="wide">Rộng 204px (có phụ đề)</option>
@@ -289,13 +297,13 @@ function CardGridEditor({
         Hiện tên dưới icon (không áp dụng cỡ ô icon 68px)
       </label>
 
-      <label className="sw-row" style={{ fontSize: 13, marginBottom: 14 }}>
+      <label className="sw-check-row" style={{ fontSize: 13, marginBottom: 14 }}>
         <input
           type="checkbox"
           checked={Boolean(data.dimUnchecked)}
           onChange={(e) => onChange({ ...data, dimUnchecked: e.target.checked })}
         />
-        Làm mờ nhẹ ô chưa đánh dấu (kiểu Sky Planner)
+        <span>Làm mờ nhẹ ô chưa đánh dấu</span>
       </label>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
@@ -516,10 +524,11 @@ function GalleryEditor({
     <>
       <div className="sw-field">
         <label className="sw-label">Số cột</label>
-        <select className="sw-select" value={data.columns ?? 3} onChange={(e) => onChange({ ...data, columns: Number(e.target.value) as 2 | 3 | 4 })}>
-          <option value={2}>2 cột</option>
-          <option value={3}>3 cột</option>
-          <option value={4}>4 cột</option>
+        <select className="sw-select" value={data.columns ?? 3} onChange={(e) => onChange({ ...data, columns: Number(e.target.value) as 1 | 2 | 3 | 4 })}>
+          <option value={1}>1 cột (1 ảnh minh họa Full khung)</option>
+          <option value={2}>2 cột (cố định)</option>
+          <option value={3}>3 cột (cố định)</option>
+          <option value={4}>4 cột (cố định)</option>
         </select>
       </div>
       <div className="sw-row" style={{ marginBottom: 10 }}>
@@ -582,7 +591,7 @@ function CharacterModelEditor({
   onChange: (d: CharacterModelData) => void;
 }) {
   const [manifest, setManifest] = useState<Hero01Manifest | null>(null);
-  const [ovTab, setOvTab] = useState<'skin' | 'weapon'>('skin');
+  const [ovTab, setOvTab] = useState<'skin' | 'weapon' | 'anim'>('skin');
 
   useEffect(() => {
     let active = true;
@@ -594,12 +603,15 @@ function CharacterModelEditor({
 
   const skinOv = data.skinOverrides ?? {};
   const weaponOv = data.weaponOverrides ?? {};
+  const animOv = data.animOverrides ?? {};
 
-  const patchOverride = (kind: 'skin' | 'weapon', id: string, p: Partial<SkinOverrideMeta>) => {
+  const patchOverride = (kind: 'skin' | 'weapon' | 'anim', id: string, p: Partial<SkinOverrideMeta>) => {
     if (kind === 'skin') {
       onChange({ ...data, skinOverrides: { ...skinOv, [id]: { ...(skinOv[id] ?? {}), ...p } } });
-    } else {
+    } else if (kind === 'weapon') {
       onChange({ ...data, weaponOverrides: { ...weaponOv, [id]: { ...(weaponOv[id] ?? {}), ...p } } });
+    } else {
+      onChange({ ...data, animOverrides: { ...animOv, [id]: { ...(animOv[id] ?? {}), ...p } } });
     }
   };
 
@@ -670,22 +682,26 @@ function CharacterModelEditor({
         />
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14, fontSize: 13 }}>
-        <label className="sw-row">
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 14, fontSize: 13 }}>
+        <label className="sw-check-row">
           <input type="checkbox" checked={data.autoPlay !== false} onChange={(e) => onChange({ ...data, autoPlay: e.target.checked })} />
-          Tự chạy animation khi mở trang
+          <span>Tự chạy animation khi mở trang</span>
         </label>
-        <label className="sw-row">
+        <label className="sw-check-row">
           <input type="checkbox" checked={data.showControlsByDefault !== false} onChange={(e) => onChange({ ...data, showControlsByDefault: e.target.checked })} />
-          Mặc định hiện thanh tốc độ &amp; điều khiển (Phát, 0.5×–1.5×, Lật, Zoom)
+          <span>Mặc định hiện thanh tốc độ &amp; điều khiển (Phát, 0.5×–1.5×, Lật, Zoom)</span>
         </label>
-        <label className="sw-row">
+        <label className="sw-check-row">
+          <input type="checkbox" checked={data.showPickerByDefault !== false} onChange={(e) => onChange({ ...data, showPickerByDefault: e.target.checked })} />
+          <span>Mặc định hiện bảng chọn (Skin / Vũ khí / Animation)</span>
+        </label>
+        <label className="sw-check-row">
           <input type="checkbox" checked={data.showModItems !== false} onChange={(e) => onChange({ ...data, showModItems: e.target.checked })} />
-          Hiện Skin & Vũ khí [Mod] (Asuna, 1010..1014)
+          <span>Hiện skin &amp; vũ khí mod</span>
         </label>
-        <label className="sw-row">
+        <label className="sw-check-row">
           <input type="checkbox" checked={Boolean(data.showDouyin)} onChange={(e) => onChange({ ...data, showDouyin: e.target.checked })} />
-          Hiện biến thể _douyin
+          <span>Hiện biến thể _douyin</span>
         </label>
       </div>
 
@@ -696,44 +712,218 @@ function CharacterModelEditor({
             <div className="sw-row" style={{ gap: 4 }}>
               <button type="button" className={`sw-chip ${ovTab === 'skin' ? 'is-active' : ''}`} onClick={() => setOvTab('skin')}>Skin</button>
               <button type="button" className={`sw-chip ${ovTab === 'weapon' ? 'is-active' : ''}`} onClick={() => setOvTab('weapon')}>Vũ khí</button>
+              <button type="button" className={`sw-chip ${ovTab === 'anim' ? 'is-active' : ''}`} onClick={() => setOvTab('anim')}>Animation</button>
             </div>
           </div>
           <div style={{ maxHeight: 280, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
-            {(ovTab === 'skin' ? manifest.bodySkins : manifest.weaponSkins).map((item) => {
-              const cur = (ovTab === 'skin' ? skinOv[item.id] : weaponOv[item.id]) ?? {};
+            {(ovTab === 'skin'
+              ? manifest.bodySkins.map((s) => ({ key: s.id, defaultName: s.name, hasSource: true }))
+              : ovTab === 'weapon'
+                ? manifest.weaponSkins.map((w) => ({ key: w.id, defaultName: w.name, hasSource: true }))
+                : manifest.animations.map((a) => ({ key: a.name, defaultName: a.name, hasSource: false }))
+            ).map((item) => {
+              const cur = (ovTab === 'skin' ? skinOv[item.key] : ovTab === 'weapon' ? weaponOv[item.key] : animOv[item.key]) ?? {};
               return (
-                <div key={item.id} style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 7, background: 'var(--surface-tile)' }}>
+                <div key={item.key} style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 7, background: 'var(--surface-tile)' }}>
                   <div className="sw-between" style={{ marginBottom: 4 }}>
-                    <span style={{ fontSize: 12, fontWeight: 700 }}>{item.id}</span>
-                    <label className="sw-row" style={{ fontSize: 11.5 }}>
+                    <span style={{ fontSize: 12, fontWeight: 700 }}>{item.key}</span>
+                    <label className="sw-check-row" style={{ fontSize: 11.5 }}>
                       <input
                         type="checkbox"
                         checked={Boolean(cur.hidden)}
-                        onChange={(e) => patchOverride(ovTab, item.id, { hidden: e.target.checked })}
+                        onChange={(e) => patchOverride(ovTab, item.key, { hidden: e.target.checked })}
                       />
-                      Ẩn
+                      <span>Ẩn</span>
                     </label>
                   </div>
                   <input
                     className="sw-input"
                     style={{ marginBottom: 4, padding: '4px 7px', fontSize: 12 }}
-                    placeholder={`Tên hiển thị (${item.name})`}
+                    placeholder={`Tên hiển thị (${item.defaultName})`}
                     value={cur.displayName ?? ''}
-                    onChange={(e) => patchOverride(ovTab, item.id, { displayName: e.target.value })}
+                    onChange={(e) => patchOverride(ovTab, item.key, { displayName: e.target.value })}
                   />
-                  <input
-                    className="sw-input"
-                    style={{ marginBottom: 4, padding: '4px 7px', fontSize: 12 }}
-                    placeholder="Nguồn / cách nhận"
-                    value={cur.source ?? ''}
-                    onChange={(e) => patchOverride(ovTab, item.id, { source: e.target.value })}
-                  />
+                  {item.hasSource && (
+                    <input
+                      className="sw-input"
+                      style={{ marginBottom: 4, padding: '4px 7px', fontSize: 12 }}
+                      placeholder="Nguồn / cách nhận"
+                      value={cur.source ?? ''}
+                      onChange={(e) => patchOverride(ovTab, item.key, { source: e.target.value })}
+                    />
+                  )}
                   <input
                     className="sw-input"
                     style={{ padding: '4px 7px', fontSize: 12 }}
-                    placeholder="Ghi chú / buff"
+                    placeholder={item.hasSource ? 'Ghi chú / buff' : 'Ghi chú hành động'}
                     value={cur.note ?? ''}
-                    onChange={(e) => patchOverride(ovTab, item.id, { note: e.target.value })}
+                    onChange={(e) => patchOverride(ovTab, item.key, { note: e.target.value })}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function PetModelEditor({
+  data,
+  onChange,
+}: {
+  data: PetModelData;
+  onChange: (d: PetModelData) => void;
+}) {
+  const [manifest, setManifest] = useState<PetManifest | null>(null);
+  const [ovTab, setOvTab] = useState<'pet' | 'anim'>('pet');
+
+  useEffect(() => {
+    let active = true;
+    loadPetManifest()
+      .then((m) => { if (active) setManifest(m); })
+      .catch(() => { /* ignore */ });
+    return () => { active = false; };
+  }, []);
+
+  const petOv = data.petOverrides ?? {};
+  const animOv = data.animOverrides ?? {};
+
+  const patchOverride = (kind: 'pet' | 'anim', id: string, p: Partial<SkinOverrideMeta>) => {
+    if (kind === 'pet') {
+      onChange({ ...data, petOverrides: { ...petOv, [id]: { ...(petOv[id] ?? {}), ...p } } });
+    } else {
+      onChange({ ...data, animOverrides: { ...animOv, [id]: { ...(animOv[id] ?? {}), ...p } } });
+    }
+  };
+
+  const allAnims = Array.from(
+    new Map(
+      Object.values(manifest?.bundles ?? {})
+        .flatMap((b) => b.animations)
+        .map((a) => [a.name, a])
+    ).values()
+  );
+
+  return (
+    <>
+      <div className="sw-field">
+        <label className="sw-label">Bố cục hiển thị</label>
+        <select
+          className="sw-select"
+          value={data.layoutMode ?? 'wardrobe'}
+          onChange={(e) => onChange({ ...data, layoutMode: e.target.value as 'wardrobe' | 'compact' })}
+        >
+          <option value="wardrobe">Đầy đủ (Sân khấu Pet + Lưới icon &amp; Animation)</option>
+          <option value="compact">Thu gọn (Sân khấu Pet + Dropdown nhanh)</option>
+        </select>
+      </div>
+
+      <div className="sw-field">
+        <label className="sw-label">Pet mặc định</label>
+        {manifest ? (
+          <select className="sw-select" value={data.defaultPet || 'assist_1'} onChange={(e) => onChange({ ...data, defaultPet: e.target.value })}>
+            {manifest.pets.map((p) => (
+              <option key={p.id} value={p.id}>{p.name} ({p.groupLabel})</option>
+            ))}
+          </select>
+        ) : (
+          <input className="sw-input" value={data.defaultPet || 'assist_1'} onChange={(e) => onChange({ ...data, defaultPet: e.target.value })} />
+        )}
+      </div>
+
+      <div className="sw-field">
+        <label className="sw-label">Animation mặc định</label>
+        {allAnims.length > 0 ? (
+          <select className="sw-select" value={data.defaultAnim || 'idle'} onChange={(e) => onChange({ ...data, defaultAnim: e.target.value })}>
+            {allAnims.map((a) => (
+              <option key={a.name} value={a.name}>{a.name} ({a.group})</option>
+            ))}
+          </select>
+        ) : (
+          <input className="sw-input" value={data.defaultAnim || 'idle'} onChange={(e) => onChange({ ...data, defaultAnim: e.target.value })} />
+        )}
+      </div>
+
+      <div className="sw-field">
+        <label className="sw-label">Chiều cao sân khấu (px)</label>
+        <input
+          type="number"
+          className="sw-input"
+          min={280}
+          max={720}
+          step={20}
+          value={data.stageHeight ?? 440}
+          onChange={(e) => onChange({ ...data, stageHeight: Number(e.target.value) || 440 })}
+        />
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 14, fontSize: 13 }}>
+        <label className="sw-check-row">
+          <input type="checkbox" checked={data.autoPlay !== false} onChange={(e) => onChange({ ...data, autoPlay: e.target.checked })} />
+          <span>Tự chạy animation khi mở trang</span>
+        </label>
+        <label className="sw-check-row">
+          <input type="checkbox" checked={data.showControlsByDefault !== false} onChange={(e) => onChange({ ...data, showControlsByDefault: e.target.checked })} />
+          <span>Mặc định hiện thanh tốc độ &amp; điều khiển (Phát, 0.5×–1.5×, Lật, Zoom)</span>
+        </label>
+        <label className="sw-check-row">
+          <input type="checkbox" checked={data.showPickerByDefault !== false} onChange={(e) => onChange({ ...data, showPickerByDefault: e.target.checked })} />
+          <span>Mặc định hiện bảng chọn (Pet / Animation)</span>
+        </label>
+      </div>
+
+      {manifest && (
+        <div>
+          <div className="sw-between" style={{ marginBottom: 6 }}>
+            <label className="sw-label" style={{ margin: 0 }}>Tùy biến tên / ghi chú / ẩn mục</label>
+            <div className="sw-row" style={{ gap: 4 }}>
+              <button type="button" className={`sw-chip ${ovTab === 'pet' ? 'is-active' : ''}`} onClick={() => setOvTab('pet')}>Pet</button>
+              <button type="button" className={`sw-chip ${ovTab === 'anim' ? 'is-active' : ''}`} onClick={() => setOvTab('anim')}>Animation</button>
+            </div>
+          </div>
+          <div style={{ maxHeight: 280, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {(ovTab === 'pet'
+              ? manifest.pets.map((p) => ({ key: p.id, defaultName: p.name, hasSource: true }))
+              : allAnims.map((a) => ({ key: a.name, defaultName: a.name, hasSource: false }))
+            ).map((item) => {
+              const cur = (ovTab === 'pet' ? petOv[item.key] : animOv[item.key]) ?? {};
+              return (
+                <div key={item.key} style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 7, background: 'var(--surface-tile)' }}>
+                  <div className="sw-between" style={{ marginBottom: 4 }}>
+                    <span style={{ fontSize: 12, fontWeight: 700 }}>{item.key}</span>
+                    <label className="sw-check-row" style={{ fontSize: 11.5 }}>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(cur.hidden)}
+                        onChange={(e) => patchOverride(ovTab, item.key, { hidden: e.target.checked })}
+                      />
+                      <span>Ẩn</span>
+                    </label>
+                  </div>
+                  <input
+                    className="sw-input"
+                    style={{ marginBottom: 4, padding: '4px 7px', fontSize: 12 }}
+                    placeholder={`Tên hiển thị (${item.defaultName})`}
+                    value={cur.displayName ?? ''}
+                    onChange={(e) => patchOverride(ovTab, item.key, { displayName: e.target.value })}
+                  />
+                  {item.hasSource && (
+                    <input
+                      className="sw-input"
+                      style={{ marginBottom: 4, padding: '4px 7px', fontSize: 12 }}
+                      placeholder="Nguồn / cách nhận"
+                      value={cur.source ?? ''}
+                      onChange={(e) => patchOverride(ovTab, item.key, { source: e.target.value })}
+                    />
+                  )}
+                  <input
+                    className="sw-input"
+                    style={{ padding: '4px 7px', fontSize: 12 }}
+                    placeholder={item.hasSource ? 'Mô tả kỹ năng / ghi chú' : 'Ghi chú hành động'}
+                    value={cur.note ?? ''}
+                    onChange={(e) => patchOverride(ovTab, item.key, { note: e.target.value })}
                   />
                 </div>
               );

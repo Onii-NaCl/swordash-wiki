@@ -73,9 +73,9 @@ export function PageMetaModal({
           <IconPicker value={icon} onChange={setIcon} />
         </div>
 
-        <label className="sw-row" style={{ marginBottom: 16, fontSize: 13 }}>
+        <label className="sw-check-row" style={{ marginBottom: 16, fontSize: 13 }}>
           <input type="checkbox" checked={showRail} onChange={(e) => setShowRail(e.target.checked)} />
-          <span>Hiện cột <strong>DANH MỤC</strong> bên trái khung nội dung (kiểu Sky Planner)</span>
+          <span>Hiện cột <strong>DANH MỤC</strong> bên trái khung nội dung</span>
         </label>
 
         <div className="sw-row" style={{ justifyContent: 'flex-end' }}>

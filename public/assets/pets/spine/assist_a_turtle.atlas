@@ -1,0 +1,17 @@
+assist_a_turtle.png
+size:508,181
+filter:Linear,Linear
+scale:0.8
+壳
+bounds:2,8,270,171
+壳2
+bounds:453,124,53,55
+offsets:11,7,71,70
+壳3
+bounds:453,74,47,48
+offsets:12,11,71,70
+底座
+bounds:274,2,210,66
+offsets:0,0,211,66
+轮子
+bounds:274,70,177,109

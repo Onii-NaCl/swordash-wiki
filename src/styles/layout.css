@@ -1056,6 +1056,11 @@ button {
   grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);
 }
 
+.sw-wardrobe-layout.is-picker-hidden,
+.sw-wardrobe-layout.is-compact.is-picker-hidden {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .sw-spine-stage-card {
   display: flex;
   flex-direction: column;
@@ -1071,11 +1076,17 @@ button {
   width: 100%;
 }
 
-.sw-spine-ctrl-toggle {
+.sw-spine-stage-actions {
   position: absolute;
   top: 8px;
   right: 8px;
   z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sw-spine-ctrl-toggle {
   width: 30px;
   height: 30px;
   border-radius: 9px;
@@ -1287,10 +1298,99 @@ button {
 
 @media (max-width: 520px) {
   .sw-search-label { display: none; }
+  .sw-gallery-grid[data-cols="3"],
+  .sw-gallery-grid[data-cols="4"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Gallery fixed columns & full-frame 1-column showcase */
+.sw-gallery-grid {
+  display: grid;
+  gap: 10px;
+}
+.sw-gallery-grid[data-cols="1"] { grid-template-columns: minmax(0, 1fr); }
+.sw-gallery-grid[data-cols="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sw-gallery-grid[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sw-gallery-grid[data-cols="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sw-gallery-item {
+  margin: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface-tile);
+  cursor: zoom-in;
+}
+.sw-gallery-item img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  display: block;
+}
+.sw-gallery-grid[data-cols="1"] .sw-gallery-item img {
+  height: auto;
+  max-height: 560px;
+  object-fit: contain;
+  background: rgba(0, 0, 0, 0.08);
+}
+
+/* Pet Drone 2D Floating Stage & Picker Icon */
+@keyframes swFloatPet {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-9px); }
+}
+.sw-pet-drone-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background:
+    radial-gradient(circle at 50% 62%, rgba(120, 210, 255, 0.22), transparent 56%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(0, 0, 0, 0.12) 100%);
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.sw-pet-drone-img {
+  width: 156px;
+  height: 156px;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.35));
+  animation: swFloatPet 3s ease-in-out infinite;
+}
+.sw-pet-drone-pedestal {
+  width: 120px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(120, 210, 255, 0.42), transparent 72%);
+}
+.sw-pet-tile-icon {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.12);
+  padding: 2px;
+  flex-shrink: 0;
 }
 
 /* Utility */
 .sw-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sw-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex-wrap: nowrap;
+  cursor: pointer;
+  line-height: 1.4;
+}
+.sw-check-row input[type="checkbox"] {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
 .sw-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .sw-muted { color: var(--text-muted); font-size: 12.5px; }
 .sw-mono { font-family: var(--font-mono); }

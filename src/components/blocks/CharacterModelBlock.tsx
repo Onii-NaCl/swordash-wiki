@@ -4,6 +4,8 @@ import {
   ChevronLeft,
   ChevronRight,
   FlipHorizontal2,
+  PanelRightClose,
+  PanelRightOpen,
   Pause,
   Play,
   RotateCcw,
@@ -14,7 +16,7 @@ import {
 } from 'lucide-react';
 import type { CharacterModelData } from '../../types/wiki';
 import { normalizeVi, type ProgressMap } from '../../lib/storage';
-import { SpineCanvasStage } from './SpineCanvasStage';
+import { SpineCanvasStage, type SpineBundleSpec } from './SpineCanvasStage';
 
 export interface ManifestSkin {
   id: string;
@@ -81,7 +83,7 @@ const ANIM_GROUPS: Array<{ id: ManifestAnim['group']; label: string }> = [
 let manifestPromise: Promise<Hero01Manifest> | null = null;
 export function loadHero01Manifest(): Promise<Hero01Manifest> {
   if (!manifestPromise) {
-    manifestPromise = fetch('./assets/spine/hero01_manifest.json')
+    manifestPromise = fetch('./assets/spine/hero01_manifest.json', { cache: 'no-cache' })
       .then((res) => {
         if (!res.ok) throw new Error(`Không tải được hero01_manifest.json (HTTP ${res.status})`);
         return res.json() as Promise<Hero01Manifest>;
@@ -145,6 +147,33 @@ export default function CharacterModelBlock({
     });
   };
 
+  const pickerPrefKey = `sw_wiki_spine_picker:${blockId}`;
+  const [pickerOpen, setPickerOpen] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem(pickerPrefKey);
+      if (saved === '1') return true;
+      if (saved === '0') return false;
+    } catch { /* ignore */ }
+    return data.showPickerByDefault !== false;
+  });
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(pickerPrefKey);
+      if (saved === null) {
+        setPickerOpen(data.showPickerByDefault !== false);
+      }
+    } catch { /* ignore */ }
+  }, [pickerPrefKey, data.showPickerByDefault]);
+
+  const togglePicker = () => {
+    setPickerOpen((prev) => {
+      const next = !prev;
+      try { localStorage.setItem(pickerPrefKey, next ? '1' : '0'); } catch { /* ignore */ }
+      return next;
+    });
+  };
+
   const [panelTab, setPanelTab] = useState<'skin' | 'weapon'>('skin');
   const [originFilter, setOriginFilter] = useState<'all' | 'stock' | 'mod'>('all');
   const [search, setSearch] = useState('');
@@ -175,8 +204,10 @@ export default function CharacterModelBlock({
 
   const showDouyin = Boolean(data.showDouyin);
   const showMod = data.showModItems !== false;
+  const effOriginFilter = showMod ? originFilter : 'all';
   const skinOverrides = data.skinOverrides ?? {};
   const weaponOverrides = data.weaponOverrides ?? {};
+  const animOverrides = data.animOverrides ?? {};
 
   const visibleSkins = useMemo(() => {
     if (!manifest) return [];
@@ -220,22 +251,35 @@ export default function CharacterModelBlock({
   const filteredSkins = useMemo(() => {
     const q = normalizeVi(search);
     return visibleSkins.filter((s) => {
-      if (originFilter === 'stock' && s.isMod) return false;
-      if (originFilter === 'mod' && !s.isMod) return false;
+      if (effOriginFilter === 'stock' && s.isMod) return false;
+      if (effOriginFilter === 'mod' && !s.isMod) return false;
       if (q && !normalizeVi(`${s.name} ${s.id} ${s.enName ?? ''} ${s.seriesLabel ?? ''} ${s.source}`).includes(q)) return false;
       return true;
     });
-  }, [visibleSkins, originFilter, search]);
+  }, [visibleSkins, effOriginFilter, search]);
 
   const filteredWeapons = useMemo(() => {
     const q = normalizeVi(search);
     return visibleWeapons.filter((w) => {
-      if (originFilter === 'stock' && w.isMod) return false;
-      if (originFilter === 'mod' && !w.isMod) return false;
+      if (effOriginFilter === 'stock' && w.isMod) return false;
+      if (effOriginFilter === 'mod' && !w.isMod) return false;
       if (q && !normalizeVi(`${w.name} ${w.id} ${w.equipId ?? ''} ${w.enName ?? ''} ${w.source}`).includes(q)) return false;
       return true;
     });
-  }, [visibleWeapons, originFilter, search]);
+  }, [visibleWeapons, effOriginFilter, search]);
+
+  const preloadBundles = useMemo<SpineBundleSpec[]>(() => {
+    if (!manifest?.bundles) return [];
+    return Object.entries(manifest.bundles).map(([bKey, info]) => {
+      const firstSkin = manifest.bodySkins.find((s) => (s.bundle || 'hero01') === bKey && !s.isDouyin);
+      return {
+        skelFile: info.skelFile,
+        atlasFile: info.atlasFile,
+        textureFile: info.textureFile,
+        defaultSkin: firstSkin?.spineSkin || firstSkin?.id,
+      };
+    });
+  }, [manifest]);
 
   const curSkinMeta = visibleSkins.find((s) => s.id === selectedSkin) ?? visibleSkins[0];
   const curBundleKey = curSkinMeta?.bundle || 'hero01';
@@ -259,10 +303,23 @@ export default function CharacterModelBlock({
     setSelectedWeapon(list[next]);
   };
 
-  const groupAnims = useMemo(() => {
+  const visibleAnims = useMemo(() => {
     if (!manifest) return [];
-    return manifest.animations.filter((a) => a.group === animGroup);
-  }, [manifest, animGroup]);
+    return manifest.animations
+      .filter((a) => !animOverrides[a.name]?.hidden)
+      .map((a) => {
+        const ov = animOverrides[a.name];
+        return {
+          ...a,
+          displayName: ov?.displayName?.trim() || a.name,
+          note: ov?.note?.trim() || '',
+        };
+      });
+  }, [manifest, animOverrides]);
+
+  const groupAnims = useMemo(() => {
+    return visibleAnims.filter((a) => a.group === animGroup);
+  }, [visibleAnims, animGroup]);
 
   const stageHeight = Math.min(720, Math.max(280, data.stageHeight || 460));
   const isCompact = data.layoutMode === 'compact';
@@ -280,7 +337,7 @@ export default function CharacterModelBlock({
   }
 
   return (
-    <div className={`sw-wardrobe-layout ${isCompact ? 'is-compact' : ''}`}>
+    <div className={`sw-wardrobe-layout ${isCompact ? 'is-compact' : ''} ${!pickerOpen ? 'is-picker-hidden' : ''}`}>
       {/* Left: Animated Spine 4.1 Stage + Quick Switchers */}
       <div className="sw-spine-stage-card">
         <div className="sw-spine-stage-wrap">
@@ -299,17 +356,30 @@ export default function CharacterModelBlock({
             skelFile={curBundle?.skelFile ?? manifest?.skelFile}
             atlasFile={curBundle?.atlasFile ?? manifest?.atlasFile}
             textureFile={curBundle?.textureFile ?? manifest?.textureFile}
+            preloadBundles={preloadBundles}
+            loadingText="Đang tải model Spine 4.1 (Sanny & tủ đồ)..."
             onPanDelta={(dx, dy) => setPan((prev) => ({ x: prev.x + dx, y: prev.y + dy }))}
           />
-          <button
-            type="button"
-            className={`sw-spine-ctrl-toggle ${controlsOpen ? 'is-active' : ''}`}
-            onClick={toggleControls}
-            title={controlsOpen ? 'Ẩn thanh tốc độ & điều khiển' : 'Hiện thanh tốc độ & điều khiển'}
-            aria-label={controlsOpen ? 'Ẩn thanh tốc độ và điều khiển' : 'Hiện thanh tốc độ và điều khiển'}
-          >
-            <SlidersHorizontal size={14} />
-          </button>
+          <div className="sw-spine-stage-actions">
+            <button
+              type="button"
+              className={`sw-spine-ctrl-toggle ${controlsOpen ? 'is-active' : ''}`}
+              onClick={toggleControls}
+              title={controlsOpen ? 'Ẩn thanh tốc độ & điều khiển' : 'Hiện thanh tốc độ & điều khiển'}
+              aria-label={controlsOpen ? 'Ẩn thanh tốc độ và điều khiển' : 'Hiện thanh tốc độ và điều khiển'}
+            >
+              <SlidersHorizontal size={14} />
+            </button>
+            <button
+              type="button"
+              className={`sw-spine-ctrl-toggle ${pickerOpen ? 'is-active' : ''}`}
+              onClick={togglePicker}
+              title={pickerOpen ? 'Thu gọn bảng chọn Skin / Vũ khí' : 'Mở bảng chọn Skin / Vũ khí'}
+              aria-label={pickerOpen ? 'Thu gọn bảng chọn Skin và Vũ khí' : 'Mở bảng chọn Skin và Vũ khí'}
+            >
+              {pickerOpen ? <PanelRightClose size={14} /> : <PanelRightOpen size={14} />}
+            </button>
+          </div>
         </div>
 
         {/* Quick Skin & Weapon Arrow Switchers */}
@@ -400,6 +470,7 @@ export default function CharacterModelBlock({
       </div>
 
       {/* Right: Wardrobe Picker or Compact Selector */}
+      {pickerOpen && (
       <div className="sw-wardrobe-panel">
         {isCompact ? (
           <>
@@ -451,7 +522,7 @@ export default function CharacterModelBlock({
                   onChange={(e) => setSearch(e.target.value)}
                 />
               </div>
-              {(['all', 'stock', 'mod'] as const).map((f) => (
+              {showMod && (['all', 'stock', 'mod'] as const).map((f) => (
                 <button
                   key={f}
                   type="button"
@@ -479,13 +550,15 @@ export default function CharacterModelBlock({
                       onKeyDown={(e) => e.key === 'Enter' && setSelectedSkin(s.id)}
                       title={`${s.name} (${s.id})`}
                     >
-                      <div className="sw-row" style={{ gap: 4, marginBottom: 2 }}>
-                        {s.isMod ? (
-                          <span className="sw-badge sw-badge-red" style={{ fontSize: 9.5, padding: '1px 5px' }}>Mod</span>
-                        ) : (
-                          <span className="sw-badge sw-badge-neutral" style={{ fontSize: 9.5, padding: '1px 5px' }}>Gốc</span>
-                        )}
-                      </div>
+                      {showMod && (
+                        <div className="sw-row" style={{ gap: 4, marginBottom: 2 }}>
+                          {s.isMod ? (
+                            <span className="sw-badge sw-badge-red" style={{ fontSize: 9.5, padding: '1px 5px' }}>Mod</span>
+                          ) : (
+                            <span className="sw-badge sw-badge-neutral" style={{ fontSize: 9.5, padding: '1px 5px' }}>Gốc</span>
+                          )}
+                        </div>
+                      )}
                       <div className="sw-wardrobe-tile-name">{s.name}</div>
                       <div className="sw-wardrobe-tile-sub">{s.seriesLabel || s.id}</div>
                       <button
@@ -530,13 +603,15 @@ export default function CharacterModelBlock({
                       onKeyDown={(e) => e.key === 'Enter' && setSelectedWeapon(w.id)}
                       title={`${w.name} (${w.id})`}
                     >
-                      <div className="sw-row" style={{ gap: 4, marginBottom: 2 }}>
-                        {w.isMod ? (
-                          <span className="sw-badge sw-badge-gold" style={{ fontSize: 9.5, padding: '1px 5px' }}>Mod</span>
-                        ) : (
-                          <span className="sw-badge sw-badge-neutral" style={{ fontSize: 9.5, padding: '1px 5px' }}>Gốc</span>
-                        )}
-                      </div>
+                      {showMod && (
+                        <div className="sw-row" style={{ gap: 4, marginBottom: 2 }}>
+                          {w.isMod ? (
+                            <span className="sw-badge sw-badge-gold" style={{ fontSize: 9.5, padding: '1px 5px' }}>Mod</span>
+                          ) : (
+                            <span className="sw-badge sw-badge-neutral" style={{ fontSize: 9.5, padding: '1px 5px' }}>Gốc</span>
+                          )}
+                        </div>
+                      )}
                       <div className="sw-wardrobe-tile-name">{w.name}</div>
                       <div className="sw-wardrobe-tile-sub">{w.equipId ? `#${w.equipId}` : w.id.replace('weapon/', '')}</div>
                       <button
@@ -561,7 +636,7 @@ export default function CharacterModelBlock({
 
         {/* Animation Group & Buttons */}
         <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10 }}>
-          <div className="sw-label" style={{ marginBottom: 6 }}>Hành động / Animation ({manifest?.animations.length ?? 0})</div>
+          <div className="sw-label" style={{ marginBottom: 6 }}>Hành động / Animation ({visibleAnims.length})</div>
           <div className="sw-row" style={{ gap: 5, marginBottom: 8 }}>
             {ANIM_GROUPS.map((g) => (
               <button
@@ -582,17 +657,19 @@ export default function CharacterModelBlock({
                 type="button"
                 className={`sw-btn sw-btn-sm ${selectedAnim === a.name ? 'sw-btn-olive' : ''}`}
                 style={{ fontSize: 11.5, padding: '4px 8px' }}
+                title={a.note ? `${a.name}: ${a.note}` : a.name}
                 onClick={() => {
                   setSelectedAnim(a.name);
                   setPlaying(true);
                 }}
               >
-                {a.name}
+                {a.displayName}
               </button>
             ))}
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 }

@@ -18,7 +18,8 @@ export type BlockType =
   | 'gallery'
   | 'compare'
   | 'callout'
-  | 'character-model';
+  | 'character-model'
+  | 'pet-model';
 
 export interface WikiPage {
   id: string;
@@ -206,7 +207,7 @@ export interface GalleryItem {
   caption: string;
 }
 export interface GalleryData {
-  columns: 2 | 3 | 4;
+  columns: 1 | 2 | 3 | 4;
   items: GalleryItem[];
 }
 
@@ -242,10 +243,24 @@ export interface CharacterModelData {
   showDouyin?: boolean;
   showModItems?: boolean;
   showControlsByDefault?: boolean;
+  showPickerByDefault?: boolean;
   autoPlay?: boolean;
   stageHeight?: number;
   skinOverrides?: Record<string, SkinOverrideMeta>;
   weaponOverrides?: Record<string, SkinOverrideMeta>;
+  animOverrides?: Record<string, SkinOverrideMeta>;
+}
+
+export interface PetModelData {
+  layoutMode: 'wardrobe' | 'compact';
+  defaultPet: string;
+  defaultAnim: string;
+  showControlsByDefault?: boolean;
+  showPickerByDefault?: boolean;
+  autoPlay?: boolean;
+  stageHeight?: number;
+  petOverrides?: Record<string, SkinOverrideMeta>;
+  animOverrides?: Record<string, SkinOverrideMeta>;
 }
 
 export interface WikiSnapshot {
