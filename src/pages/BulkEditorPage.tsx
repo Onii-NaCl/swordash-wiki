@@ -28,8 +28,34 @@ export function BulkEditorPage({
   onOpenItemEditor: (blockId: string, itemId: string | null) => void;
   onToast: (msg: string, isErr?: boolean) => void;
 }) {
-  const cardBlocks = useMemo(() => blocks.filter((b) => b.type === 'card-grid'), [blocks]);
   const pageMap = useMemo(() => new Map(pages.map((p) => [p.id, p])), [pages]);
+
+  const pageOrderMap = useMemo(() => {
+    const groups: Array<{ name: string; items: WikiPage[] }> = [];
+    for (const p of pages) {
+      const g = p.navGroup || 'Chung';
+      let found = groups.find((x) => x.name === g);
+      if (!found) {
+        found = { name: g, items: [] };
+        groups.push(found);
+      }
+      found.items.push(p);
+    }
+    const visual = groups.flatMap((g) => g.items);
+    return new Map(visual.map((p, idx) => [p.id, idx]));
+  }, [pages]);
+
+  const cardBlocks = useMemo(() => {
+    return blocks
+      .filter((b) => b.type === 'card-grid')
+      .sort((a, b) => {
+        const pa = pageOrderMap.get(a.pageId) ?? 9999;
+        const pb = pageOrderMap.get(b.pageId) ?? 9999;
+        if (pa !== pb) return pa - pb;
+        if (a.sortOrder !== b.sortOrder) return a.sortOrder - b.sortOrder;
+        return (a.title || '').localeCompare(b.title || '', 'vi');
+      });
+  }, [blocks, pageOrderMap]);
 
   const [selectedBlockId, setSelectedBlockId] = useState<string>(cardBlocks[0]?.id ?? '');
   const activeBlock = cardBlocks.find((b) => b.id === selectedBlockId) ?? cardBlocks[0] ?? null;
@@ -43,17 +69,55 @@ export function BulkEditorPage({
   const [moveTargetId, setMoveTargetId] = useState<string>('');
   const [moving, setMoving] = useState(false);
 
-  const otherBlocks = useMemo(
-    () => cardBlocks.filter((b) => b.id !== activeBlock?.id),
-    [cardBlocks, activeBlock?.id],
-  );
+  const otherBlocks = useMemo(() => {
+    const list = cardBlocks.filter((b) => b.id !== activeBlock?.id);
+    if (!activeBlock) return list;
+    // Put sibling blocks on the same page first for fast intra-page sorting
+    return [
+      ...list.filter((b) => b.pageId === activeBlock.pageId),
+      ...list.filter((b) => b.pageId !== activeBlock.pageId),
+    ];
+  }, [cardBlocks, activeBlock]);
+
+  const groupedAllBlocks = useMemo(() => {
+    const groups: Array<{ pageId: string; label: string; blocks: WikiBlock[] }> = [];
+    for (const b of cardBlocks) {
+      let g = groups.find((x) => x.pageId === b.pageId);
+      if (!g) {
+        g = { pageId: b.pageId, label: pageMap.get(b.pageId)?.title ?? b.pageId, blocks: [] };
+        groups.push(g);
+      }
+      g.blocks.push(b);
+    }
+    return groups;
+  }, [cardBlocks, pageMap]);
+
+  const groupedOtherBlocks = useMemo(() => {
+    const groups: Array<{ pageId: string; label: string; blocks: WikiBlock[] }> = [];
+    for (const b of otherBlocks) {
+      let g = groups.find((x) => x.pageId === b.pageId);
+      if (!g) {
+        const baseTitle = pageMap.get(b.pageId)?.title ?? b.pageId;
+        const label = b.pageId === activeBlock?.pageId ? `${baseTitle} (cùng trang)` : baseTitle;
+        g = { pageId: b.pageId, label, blocks: [] };
+        groups.push(g);
+      }
+      g.blocks.push(b);
+    }
+    return groups;
+  }, [otherBlocks, pageMap, activeBlock?.pageId]);
 
   useEffect(() => {
     setSelectedIds(new Set());
-    if (!otherBlocks.some((b) => b.id === moveTargetId)) {
-      setMoveTargetId(otherBlocks[0]?.id ?? '');
+  }, [activeBlock?.id]);
+
+  useEffect(() => {
+    if (otherBlocks.length === 0) {
+      if (moveTargetId !== '') setMoveTargetId('');
+    } else if (!otherBlocks.some((b) => b.id === moveTargetId)) {
+      setMoveTargetId(otherBlocks[0].id);
     }
-  }, [activeBlock?.id, otherBlocks, moveTargetId]);
+  }, [otherBlocks, moveTargetId]);
 
   const items: CardGridItem[] = activeBlock
     ? draftMap[activeBlock.id] ?? ((activeBlock.data as unknown as CardGridData).items ?? [])
@@ -317,10 +381,14 @@ export function BulkEditorPage({
               <div style={{ minWidth: 240, flex: 1 }}>
                 <label className="sw-label">Chọn khối Lưới thẻ cần quản lý</label>
                 <select className="sw-select" value={activeBlock?.id ?? ''} onChange={(e) => setSelectedBlockId(e.target.value)}>
-                  {cardBlocks.map((b) => (
-                    <option key={b.id} value={b.id}>
-                      {pageMap.get(b.pageId)?.title ?? b.pageId} → {b.title || 'Lưới thẻ'} ({((b.data as unknown as CardGridData).items ?? []).length})
-                    </option>
+                  {groupedAllBlocks.map((g) => (
+                    <optgroup key={g.pageId} label={g.label}>
+                      {g.blocks.map((b) => (
+                        <option key={b.id} value={b.id}>
+                          {g.label} → {b.title || 'Lưới thẻ'} ({((b.data as unknown as CardGridData).items ?? []).length})
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </select>
               </div>
@@ -383,10 +451,14 @@ export function BulkEditorPage({
                       value={moveTargetId}
                       onChange={(e) => setMoveTargetId(e.target.value)}
                     >
-                      {otherBlocks.map((b) => (
-                        <option key={b.id} value={b.id}>
-                          {pageMap.get(b.pageId)?.title ?? b.pageId} → {b.title || 'Lưới thẻ'}
-                        </option>
+                      {groupedOtherBlocks.map((g) => (
+                        <optgroup key={g.pageId} label={g.label}>
+                          {g.blocks.map((b) => (
+                            <option key={b.id} value={b.id}>
+                              {pageMap.get(b.pageId)?.title ?? b.pageId} → {b.title || 'Lưới thẻ'}
+                            </option>
+                          ))}
+                        </optgroup>
                       ))}
                     </select>
                     <button
