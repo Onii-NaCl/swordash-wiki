@@ -65,9 +65,18 @@ interface CompiledSpineRuntime {
   safeH: number;
   centerX: number;
   centerY: number;
+  cycle: {
+    targetAnim: string;
+    effDelay: number;
+    waiting: boolean;
+    waitElapsed: number;
+    entry: SpineTypes.TrackEntry | null;
+  };
   applySkin: (skin: string, weapon: string) => void;
-  applyAnim: (anim: string) => void;
+  applyAnim: (anim: string, delaySec: number) => void;
 }
+
+const CONTINUOUS_ANIM_RE = /^(idle|idle_|walk$|run|float)/i;
 
 function bundleKey(basePath: string, skelFile: string, atlasFile: string, textureFile: string): string {
   const normBase = basePath.endsWith('/') ? basePath : `${basePath}/`;
@@ -86,6 +95,8 @@ export function SpineCanvasStage({
   panY,
   height,
   pma,
+  loopDelay = 1,
+  animNonce = 0,
   skelFile = 'unit_hr.skel',
   atlasFile = 'unit_hr.atlas',
   textureFile = 'unit_hr.png',
@@ -105,6 +116,8 @@ export function SpineCanvasStage({
   panY: number;
   height: number;
   pma: boolean;
+  loopDelay?: number;
+  animNonce?: number;
   skelFile?: string;
   atlasFile?: string;
   textureFile?: string;
@@ -128,6 +141,7 @@ export function SpineCanvasStage({
     panX,
     panY,
     pma,
+    loopDelay,
     basePath,
     skelFile,
     atlasFile,
@@ -144,6 +158,7 @@ export function SpineCanvasStage({
     panX,
     panY,
     pma,
+    loopDelay,
     basePath,
     skelFile,
     atlasFile,
@@ -220,8 +235,17 @@ export function SpineCanvasStage({
             const skeletonData = binary.readSkeletonData(new Uint8Array(assets.skelBytes));
             const skeleton = new spine.Skeleton(skeletonData);
             const stateData = new spine.AnimationStateData(skeletonData);
-            stateData.defaultMix = 0.16;
+            // Zero defaultMix so short 0ms attack/muzzle-flash attachments render immediately on frame 0
+            stateData.defaultMix = 0;
             const state = new spine.AnimationState(stateData);
+
+            const cycle: CompiledSpineRuntime['cycle'] = {
+              targetAnim: '',
+              effDelay: 0,
+              waiting: false,
+              waitElapsed: 0,
+              entry: null,
+            };
 
             const applySkin = (skin: string, weapon: string) => {
               const combined = new spine.Skin('combined');
@@ -240,24 +264,31 @@ export function SpineCanvasStage({
               skeleton.updateWorldTransform();
             };
 
-            const applyAnim = (anim: string) => {
+            const applyAnim = (anim: string, delaySec: number) => {
               const found = skeletonData.findAnimation(anim)
                 ?? skeletonData.findAnimation('idle_outdoor')
                 ?? skeletonData.findAnimation('idle')
                 ?? skeletonData.animations[0];
-              if (found) {
-                state.setAnimation(0, found.name, true);
-              }
+              if (!found) return;
+              const isContinuous = CONTINUOUS_ANIM_RE.test(found.name);
+              const effDelay = !isContinuous && delaySec > 0 ? delaySec : 0;
+              cycle.targetAnim = found.name;
+              cycle.effDelay = effDelay;
+              cycle.waiting = false;
+              cycle.waitElapsed = 0;
+              skeleton.setSlotsToSetupPose();
+              const entry = state.setAnimation(0, found.name, effDelay <= 0);
+              entry.mixDuration = 0;
+              cycle.entry = entry;
+              state.update(0);
+              state.apply(skeleton);
+              skeleton.updateWorldTransform();
             };
 
             // Measure bounding box on initial visible pose
             const initSkin = spec.defaultSkin ?? propsRef.current.skinName;
             applySkin(initSkin, propsRef.current.weaponName);
-            applyAnim(propsRef.current.animName);
-            skeleton.scaleX = propsRef.current.flipX ? -1 : 1;
-            state.update(0);
-            state.apply(skeleton);
-            skeleton.updateWorldTransform();
+            applyAnim(propsRef.current.animName, propsRef.current.loopDelay);
 
             const offset = new spine.Vector2();
             const size = new spine.Vector2();
@@ -276,6 +307,7 @@ export function SpineCanvasStage({
               safeH,
               centerX,
               centerY,
+              cycle,
               applySkin,
               applyAnim,
             };
@@ -293,11 +325,8 @@ export function SpineCanvasStage({
           activeRef.current = rt;
           const p = propsRef.current;
           rt.applySkin(p.skinName, p.weaponName);
-          rt.applyAnim(p.animName);
+          rt.applyAnim(p.animName, p.loopDelay);
           rt.skeleton.scaleX = p.flipX ? -1 : 1;
-          rt.state.update(0);
-          rt.state.apply(rt.skeleton);
-          rt.skeleton.updateWorldTransform();
           setStatus('ready');
           setErrorMsg('');
         };
@@ -332,7 +361,35 @@ export function SpineCanvasStage({
             const p = propsRef.current;
             rt.skeleton.scaleX = p.flipX ? -1 : 1;
             if (p.playing) {
-              rt.state.update(rawDt * p.speed);
+              if (rt.cycle.waiting) {
+                rt.state.update(rawDt * p.speed);
+                rt.cycle.waitElapsed += rawDt;
+                if (rt.cycle.waitElapsed >= rt.cycle.effDelay) {
+                  rt.cycle.waiting = false;
+                  rt.cycle.waitElapsed = 0;
+                  rt.skeleton.setSlotsToSetupPose();
+                  const entry = rt.state.setAnimation(0, rt.cycle.targetAnim, false);
+                  entry.mixDuration = 0;
+                  rt.cycle.entry = entry;
+                  rt.state.update(0);
+                }
+              } else {
+                rt.state.update(rawDt * p.speed);
+                if (rt.cycle.effDelay > 0 && rt.cycle.entry && rt.cycle.entry.trackTime >= rt.cycle.entry.animationEnd) {
+                  rt.cycle.waiting = true;
+                  rt.cycle.waitElapsed = 0;
+                  rt.cycle.entry = null;
+                  rt.skeleton.setSlotsToSetupPose();
+                  const restAnim =
+                    rt.skeleton.data.findAnimation('idle_outdoor')
+                    ?? rt.skeleton.data.findAnimation('idle')
+                    ?? rt.skeleton.data.animations[0];
+                  if (restAnim) {
+                    const restEntry = rt.state.setAnimation(0, restAnim.name, true);
+                    restEntry.mixDuration = 0.06;
+                  }
+                }
+              }
             }
             rt.state.apply(rt.skeleton);
             rt.skeleton.updateWorldTransform();
@@ -420,7 +477,7 @@ export function SpineCanvasStage({
     if (ready) {
       if (activeRef.current?.key !== key) {
         activeRef.current = ready;
-        ready.applyAnim(animName);
+        ready.applyAnim(animName, loopDelay);
       }
       ready.applySkin(skinName, weaponName);
       ready.state.update(0);
@@ -457,10 +514,10 @@ export function SpineCanvasStage({
     activeRef.current?.applySkin(skinName, weaponName);
   }, [skinName, weaponName]);
 
-  // Instant animation switch
+  // Instant animation switch / loop-delay update / replay trigger
   useEffect(() => {
-    activeRef.current?.applyAnim(animName);
-  }, [animName]);
+    activeRef.current?.applyAnim(animName, loopDelay);
+  }, [animName, loopDelay, animNonce]);
 
   return (
     <div

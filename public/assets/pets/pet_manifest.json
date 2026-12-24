@@ -74,64 +74,6 @@
         }
       ]
     },
-    "dandelion": {
-      "skelFile": "unit_npc_1.skel",
-      "atlasFile": "unit_npc_1.atlas",
-      "textureFile": "unit_npc_1.png",
-      "textureSize": [
-        512,
-        512
-      ],
-      "pma": false,
-      "slotCount": 24,
-      "spineVersion": "4.1.24",
-      "animations": [
-        {
-          "name": "attack_1",
-          "group": "attack"
-        },
-        {
-          "name": "attack_2",
-          "group": "attack"
-        },
-        {
-          "name": "attack_3",
-          "group": "attack"
-        },
-        {
-          "name": "attack_reload",
-          "group": "attack"
-        },
-        {
-          "name": "dead",
-          "group": "other"
-        },
-        {
-          "name": "float_1",
-          "group": "move"
-        },
-        {
-          "name": "float_2",
-          "group": "move"
-        },
-        {
-          "name": "hit",
-          "group": "other"
-        },
-        {
-          "name": "idle",
-          "group": "lobby"
-        },
-        {
-          "name": "run",
-          "group": "move"
-        },
-        {
-          "name": "walk",
-          "group": "move"
-        }
-      ]
-    },
     "turtle": {
       "skelFile": "assist_a_turtle.skel",
       "atlasFile": "assist_a_turtle.atlas",
@@ -229,11 +171,11 @@
       "petType": 1,
       "groupLabel": "Hệ A · Bồ Công Anh",
       "iconFile": "ui_ass_a_4.png",
-      "bundle": "dandelion",
-      "spineSkin": "f1",
+      "bundle": null,
+      "spineSkin": null,
       "defaultAnim": "idle",
-      "skill": "Chiến đấu tầm xa (Hero/NPC)",
-      "source": "Tài nguyên trong game (assist_a_m_1)",
+      "skill": "Phi tiêu 4 cánh quay tròn tấn công kẻ địch",
+      "source": "Tài nguyên 3D Mesh (assist_a_bladem)",
       "maxEnergy": 100
     },
     {

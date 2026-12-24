@@ -39,7 +39,6 @@ OUT_PET_ICONS = os.path.join(OUT_PETS, "icons")
 
 PET_SPINE_BUNDLES = [
     ("marksman", "battle_character_assist_a_marksman.ab", "assist_a_marksman"),
-    ("dandelion", "battle_character_assist_a_m_1.ab", "unit_npc_1"),
     ("turtle", "battle_character_assist_a_heal.ab", "assist_a_turtle"),
 ]
 
@@ -520,7 +519,7 @@ def build_pet_manifest(spine_bundles: dict, icons: dict):
         ("assist_1", "ui_ass_a_1.png", "marksman", "a1", 1, "Hệ A · Súng máy", "Làm chậm 50%", "Gacha Pet / Cửa hàng"),
         ("assist_2", "ui_ass_a_2.png", "marksman", "a2", 1, "Hệ A · Bắn tỉa", "+10% Tỉ lệ chí mạng", "Gacha Pet / Cửa hàng"),
         ("assist_3", "ui_ass_a_3.png", "marksman", "a3", 1, "Hệ A · Shotgun", "Gây Trọng thương +10% ST", "Gacha Pet / Cửa hàng"),
-        ("assist_4", "ui_ass_a_4.png", "dandelion", "f1", 1, "Hệ A · Bồ Công Anh", "Chiến đấu tầm xa (Hero/NPC)", "Tài nguyên trong game (assist_a_m_1)"),
+        ("assist_4", "ui_ass_a_4.png", None, None, 1, "Hệ A · Bồ Công Anh", "Phi tiêu 4 cánh quay tròn tấn công kẻ địch", "Tài nguyên 3D Mesh (assist_a_bladem)"),
         ("assist_5", "ui_ass_a_5.png", "turtle", "a1", 1, "Hệ A · Rùa đầu bếp", "Trợ chiến hỗ trợ hồi phục", "Tài nguyên trong game (assist_a_heal)"),
         ("assist_6", "ui_ass_b_1.png", None, None, 2, "Hệ B · Tấn công α", "Tăng Tấn công vĩnh viễn cho nhân vật", "Cửa hàng / Sự kiện"),
         ("assist_7", "ui_ass_b_2.png", None, None, 2, "Hệ B · Tấn công β", "Tăng mạnh Tấn công cho nhân vật", "Cửa hàng / Sự kiện"),

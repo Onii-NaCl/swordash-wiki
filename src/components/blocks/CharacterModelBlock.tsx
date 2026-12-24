@@ -117,6 +117,8 @@ export default function CharacterModelBlock({
 
   const [playing, setPlaying] = useState(data.autoPlay !== false);
   const [speed, setSpeed] = useState<number>(1);
+  const [loopDelay, setLoopDelay] = useState<number>(1);
+  const [animNonce, setAnimNonce] = useState(0);
   const [flipX, setFlipX] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -347,6 +349,8 @@ export default function CharacterModelBlock({
             animName={selectedAnim}
             playing={playing}
             speed={speed}
+            loopDelay={loopDelay}
+            animNonce={animNonce}
             flipX={flipX}
             zoom={zoom}
             panX={pan.x}
@@ -425,6 +429,21 @@ export default function CharacterModelBlock({
               {[0.5, 1, 1.5].map((sp) => (
                 <button key={sp} type="button" className={`sw-chip ${speed === sp ? 'is-active' : ''}`} onClick={() => setSpeed(sp)}>
                   {sp}×
+                </button>
+              ))}
+            </div>
+            <div className="sw-row" style={{ gap: 4 }}>
+              <span className="sw-muted" style={{ fontSize: 11 }}>Trễ lặp:</span>
+              {[0, 0.5, 1, 1.5, 2].map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  className={`sw-chip ${loopDelay === d ? 'is-active' : ''}`}
+                  style={{ padding: '2px 7px', fontSize: 11 }}
+                  onClick={() => setLoopDelay(d)}
+                  title="Khoảng nghỉ giữa mỗi lần lặp animation tấn công / kỹ năng"
+                >
+                  {d}s
                 </button>
               ))}
             </div>
@@ -660,6 +679,7 @@ export default function CharacterModelBlock({
                 title={a.note ? `${a.name}: ${a.note}` : a.name}
                 onClick={() => {
                   setSelectedAnim(a.name);
+                  setAnimNonce((n) => n + 1);
                   setPlaying(true);
                 }}
               >
