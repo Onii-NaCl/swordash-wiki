@@ -175,15 +175,19 @@ export function PrimarySidebar({
     }
     found.items.push(p);
   }
+  const visualPages = groups.flatMap((g) => g.items);
 
   const handleDragEnd = (e: DragEndEvent) => {
     const { active, over } = e;
     if (!over || active.id === over.id) return;
-    const oldIdx = pages.findIndex((p) => p.id === active.id);
-    const newIdx = pages.findIndex((p) => p.id === over.id);
+    const oldIdx = visualPages.findIndex((p) => p.id === active.id);
+    const newIdx = visualPages.findIndex((p) => p.id === over.id);
     if (oldIdx < 0 || newIdx < 0) return;
-    const next = arrayMove(pages, oldIdx, newIdx).map((p, i) => ({ ...p, sortOrder: i }));
-    onReorderPages(next);
+    const targetGroup = visualPages[newIdx].navGroup || 'Chung';
+    const moved = arrayMove(visualPages, oldIdx, newIdx).map((p, i) =>
+      p.id === active.id ? { ...p, navGroup: targetGroup, sortOrder: i } : { ...p, sortOrder: i },
+    );
+    onReorderPages(moved);
   };
 
   return (
@@ -239,21 +243,40 @@ export function PrimarySidebar({
         <div className="sw-sidebar-scroll">
           {editMode ? (
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-              <SortableContext items={pages.map((p) => p.id)} strategy={verticalListSortingStrategy}>
-                <div className="sw-nav-list">
-                  {pages.map((p) => (
-                    <SortableNavRow
-                      key={p.id}
-                      page={p}
-                      active={!isSettingsActive && !isBulkActive && activePageId === p.id}
-                      iconOnly={iconOnly}
-                      editMode
-                      onSelect={() => { onSelectPage(p.id); onCloseMobile(); }}
-                      onEdit={() => onEditPage(p)}
-                      onDelete={() => onDeletePage(p)}
-                    />
-                  ))}
-                </div>
+              <SortableContext items={visualPages.map((p) => p.id)} strategy={verticalListSortingStrategy}>
+                {groups.map((grp) => {
+                  const isClosed = Boolean(closedGroups[grp.name]);
+                  return (
+                    <div key={grp.name} className="sw-nav-group">
+                      {!iconOnly && (
+                        <button
+                          type="button"
+                          className="sw-nav-group-btn"
+                          onClick={() => setClosedGroups((prev) => ({ ...prev, [grp.name]: !prev[grp.name] }))}
+                        >
+                          <span>{grp.name}</span>
+                          {isClosed ? <ChevronRight size={13} /> : <ChevronDown size={13} />}
+                        </button>
+                      )}
+                      {(!isClosed || iconOnly) && (
+                        <div className="sw-nav-list">
+                          {grp.items.map((p) => (
+                            <SortableNavRow
+                              key={p.id}
+                              page={p}
+                              active={!isSettingsActive && !isBulkActive && activePageId === p.id}
+                              iconOnly={iconOnly}
+                              editMode
+                              onSelect={() => { onSelectPage(p.id); onCloseMobile(); }}
+                              onEdit={() => onEditPage(p)}
+                              onDelete={() => onDeletePage(p)}
+                            />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </SortableContext>
             </DndContext>
           ) : (

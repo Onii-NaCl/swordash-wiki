@@ -131,7 +131,19 @@ button {
 .sw-brand-sub { font-size: 11px; color: var(--sidebar-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .sw-sidebar-actions { padding: 8px 10px 4px; display: flex; flex-direction: column; gap: 2px; }
-.sw-sidebar-scroll { flex: 1; overflow-y: auto; padding: 6px 10px 14px; }
+.sw-sidebar-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 6px 10px 14px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.sw-sidebar-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
 .sw-nav-list { display: flex; flex-direction: column; gap: 2px; width: 100%; }
 .sw-nav-group { width: 100%; }
 

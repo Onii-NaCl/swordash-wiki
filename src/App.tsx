@@ -428,9 +428,14 @@ export default function App() {
   const handleReorderPages = async (ordered: WikiPage[]) => {
     markLocalMutate();
     const prevPages = pages;
+    const prevMap = new Map(prevPages.map((p) => [p.id, p]));
     setPages(ordered);
     if (!session) return;
     try {
+      const groupChanged = ordered.filter((p) => (prevMap.get(p.id)?.navGroup || 'Chung') !== (p.navGroup || 'Chung'));
+      for (const p of groupChanged) {
+        await upsertPage(session.token, p);
+      }
       await reorderPages(session.token, ordered.map((p, i) => ({ id: p.id, sortOrder: i })));
     } catch (e) {
       setPages(prevPages);
