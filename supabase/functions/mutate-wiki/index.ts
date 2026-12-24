@@ -10,8 +10,15 @@ import {
 const VALID_BLOCK_TYPES = new Set([
   'nav-tiles', 'filter-bar', 'card-grid', 'data-table',
   'markdown', 'checklist', 'tabs-accordion', 'gallery',
-  'compare', 'callout',
+  'compare', 'callout', 'character-model',
 ]);
+
+function sanitizeIconUrl(raw: unknown): string {
+  const val = String(raw ?? '').trim().slice(0, 600);
+  if (!val) return './favicon.jpg';
+  if (/^(https?:\/\/|\.\/|\/)/i.test(val)) return val;
+  return './favicon.jpg';
+}
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -129,7 +136,7 @@ Deno.serve(async (req: Request) => {
 
     if (action === 'settings.update') {
       const s = body.settings ?? {};
-      const row = {
+      const row: Record<string, unknown> = {
         id: 1,
         site_title: String(s.siteTitle ?? s.site_title ?? 'Swordash Wiki').slice(0, 80),
         site_subtitle: String(s.siteSubtitle ?? s.site_subtitle ?? '').slice(0, 120),
@@ -137,9 +144,12 @@ Deno.serve(async (req: Request) => {
         updated_at: nowIso,
         updated_by: actor.label,
       };
+      if ('siteIconUrl' in s || 'site_icon_url' in s) {
+        row.site_icon_url = sanitizeIconUrl(s.siteIconUrl ?? s.site_icon_url);
+      }
       const { error } = await admin.from('wiki_settings').upsert(row);
       if (error) return jsonResponse({ error: error.message }, 400);
-      await writeAuditLog(admin, actor, 'settings.update', row.site_title);
+      await writeAuditLog(admin, actor, 'settings.update', String(row.site_title));
       return jsonResponse({ ok: true, settings: row });
     }
 

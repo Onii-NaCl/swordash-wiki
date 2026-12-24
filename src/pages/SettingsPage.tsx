@@ -32,7 +32,9 @@ import {
   listAccessCodes,
   listAuditLogs,
   revokeAccessCode,
+  uploadWikiImage,
 } from '../lib/wikiClient';
+import { compressImageFile } from '../lib/storage';
 
 function fmtDate(iso: string | null) {
   if (!iso) return '—';
@@ -53,13 +55,17 @@ export function SettingsPage({
   theme,
   blurOn,
   fontSize,
+  wallpaperPreview,
+  wallpaperMode,
   wallpaperUrl,
   settings,
   session,
   onChangeTheme,
   onChangeBlur,
   onChangeFontSize,
-  onChangeWallpaper,
+  onUploadWallpaperFile,
+  onChangeWallpaperUrl,
+  onClearWallpaper,
   onUpdateSiteSettings,
   onLogin,
   onLogout,
@@ -72,13 +78,17 @@ export function SettingsPage({
   theme: ThemeId;
   blurOn: boolean;
   fontSize: 'sm' | 'md' | 'lg';
+  wallpaperPreview: string;
+  wallpaperMode: 'none' | 'device' | 'url';
   wallpaperUrl: string;
   settings: WikiSettings;
   session: SessionInfo | null;
   onChangeTheme: (t: ThemeId) => void;
   onChangeBlur: (on: boolean) => void;
   onChangeFontSize: (sz: 'sm' | 'md' | 'lg') => void;
-  onChangeWallpaper: (url: string) => void;
+  onUploadWallpaperFile: (blob: Blob) => Promise<void>;
+  onChangeWallpaperUrl: (url: string) => void;
+  onClearWallpaper: () => Promise<void>;
   onUpdateSiteSettings: (next: Partial<WikiSettings>) => Promise<void>;
   onLogin: (code: string) => Promise<void>;
   onLogout: () => void;
@@ -90,6 +100,7 @@ export function SettingsPage({
 }) {
   const [codeInput, setCodeInput] = useState('');
   const [wallInput, setWallInput] = useState(wallpaperUrl);
+  const [wallBusy, setWallBusy] = useState(false);
   const [loggingIn, setLoggingIn] = useState(false);
 
   // Admin code manager
@@ -109,12 +120,51 @@ export function SettingsPage({
   // Site metadata form
   const [siteTitle, setSiteTitle] = useState(settings.siteTitle);
   const [siteSubtitle, setSiteSubtitle] = useState(settings.siteSubtitle);
+  const [siteIconUrl, setSiteIconUrl] = useState(settings.siteIconUrl || './favicon.jpg');
+  const [iconBusy, setIconBusy] = useState(false);
   const [resetText, setResetText] = useState('');
 
   useEffect(() => {
     setSiteTitle(settings.siteTitle);
     setSiteSubtitle(settings.siteSubtitle);
-  }, [settings.siteTitle, settings.siteSubtitle]);
+    setSiteIconUrl(settings.siteIconUrl || './favicon.jpg');
+  }, [settings.siteTitle, settings.siteSubtitle, settings.siteIconUrl]);
+
+  useEffect(() => {
+    setWallInput(wallpaperUrl);
+  }, [wallpaperUrl]);
+
+  const handleWallpaperPick = async (file: File) => {
+    if (!file.type.startsWith('image/')) {
+      onToast('Vui lòng chọn file hình ảnh (PNG, JPG, WebP...).', true);
+      return;
+    }
+    setWallBusy(true);
+    try {
+      const compressed = await compressImageFile(file, 1920, 0.86);
+      await onUploadWallpaperFile(compressed);
+      setWallInput('');
+    } catch (err) {
+      onToast(`Không áp dụng được ảnh nền: ${(err as Error).message}`, true);
+    } finally {
+      setWallBusy(false);
+    }
+  };
+
+  const handleSiteIconPick = async (file: File) => {
+    if (!session) return;
+    setIconBusy(true);
+    try {
+      const res = await uploadWikiImage(session.token, file);
+      setSiteIconUrl(res.url);
+      await onUpdateSiteSettings({ siteTitle, siteSubtitle, siteIconUrl: res.url });
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) onAuthExpired();
+      else onToast((err as Error).message, true);
+    } finally {
+      setIconBusy(false);
+    }
+  };
 
   const refreshAdminData = async () => {
     if (!session) return;
@@ -273,31 +323,71 @@ export function SettingsPage({
             </div>
           </div>
 
-          <div className="sw-row" style={{ alignItems: 'flex-end' }}>
-            <div style={{ flex: 1, minWidth: 220 }}>
-              <label className="sw-label">Ảnh nền tùy chỉnh (lưu riêng máy bạn — để trống dùng nền mặc định)</label>
-              <input
-                className="sw-input"
-                value={wallInput}
-                onChange={(e) => setWallInput(e.target.value)}
-                placeholder="https://... (PNG / JPG / WebP)"
-              />
+          <div className="sw-wallpaper-box">
+            <div className="sw-between" style={{ gap: 12, alignItems: 'center' }}>
+              <div style={{ flex: 1, minWidth: 200 }}>
+                <div className="sw-label" style={{ marginBottom: 3 }}>Ảnh nền tùy chỉnh (tải từ máy tính / điện thoại)</div>
+                <div className="sw-muted" style={{ fontSize: 12, marginBottom: 8 }}>
+                  Ảnh được nén nhẹ và lưu riêng trên thiết bị này (IndexedDB), không tốn bộ nhớ web hay giới hạn 5 MB.
+                </div>
+                <div className="sw-row" style={{ gap: 8 }}>
+                  <label className="sw-btn sw-btn-primary sw-btn-sm" style={{ cursor: wallBusy ? 'wait' : 'pointer' }}>
+                    <Upload size={14} /> {wallBusy ? 'Đang xử lý...' : 'Chọn ảnh từ thiết bị'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      disabled={wallBusy}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) void handleWallpaperPick(f);
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                  {wallpaperMode !== 'none' && (
+                    <button
+                      type="button"
+                      className="sw-btn sw-btn-danger sw-btn-sm"
+                      onClick={() => {
+                        setWallInput('');
+                        void onClearWallpaper();
+                      }}
+                    >
+                      <Trash2 size={13} /> Bỏ ảnh nền
+                    </button>
+                  )}
+                  {wallpaperMode === 'device' && <span className="sw-badge sw-badge-sage">Đang dùng ảnh từ thiết bị</span>}
+                  {wallpaperMode === 'url' && <span className="sw-badge sw-badge-teal">Đang dùng ảnh URL</span>}
+                </div>
+              </div>
+              {wallpaperPreview && (
+                <img src={wallpaperPreview} alt="Xem trước ảnh nền" className="sw-wallpaper-preview" />
+              )}
             </div>
-            <button type="button" className="sw-btn sw-btn-sm" onClick={() => onChangeWallpaper(wallInput.trim())}>
-              Áp ảnh nền
-            </button>
-            {wallpaperUrl && (
-              <button
-                type="button"
-                className="sw-btn sw-btn-sm"
-                onClick={() => {
-                  setWallInput('');
-                  onChangeWallpaper('');
-                }}
-              >
-                Bỏ ảnh nền
-              </button>
-            )}
+
+            <details style={{ fontSize: 12 }}>
+              <summary className="sw-muted" style={{ cursor: 'pointer', userSelect: 'none' }}>
+                Tùy chọn nâng cao: dán URL ảnh trực tiếp (https://)
+              </summary>
+              <div className="sw-row" style={{ marginTop: 8 }}>
+                <input
+                  className="sw-input"
+                  style={{ flex: 1, minWidth: 200 }}
+                  value={wallInput}
+                  onChange={(e) => setWallInput(e.target.value)}
+                  placeholder="https://... (link trực tiếp PNG / JPG / WebP)"
+                />
+                <button
+                  type="button"
+                  className="sw-btn sw-btn-sm"
+                  onClick={() => onChangeWallpaperUrl(wallInput.trim())}
+                  disabled={!wallInput.trim()}
+                >
+                  Áp URL
+                </button>
+              </div>
+            </details>
           </div>
         </section>
 
@@ -347,7 +437,40 @@ export function SettingsPage({
         {session && (
           <section className="sw-block-wrap">
             <div className="sw-block-header">
-              <h2 className="sw-block-title">Thông tin chung của Wiki</h2>
+              <h2 className="sw-block-title">Thông tin chung & Icon của Wiki</h2>
+            </div>
+            <div className="sw-row" style={{ gap: 14, marginBottom: 12, alignItems: 'center' }}>
+              <img
+                src={siteIconUrl || './favicon.jpg'}
+                alt="Logo Wiki"
+                style={{ width: 48, height: 48, borderRadius: 10, objectFit: 'cover', border: '1px solid var(--border-strong)', flexShrink: 0 }}
+              />
+              <div className="sw-row" style={{ flex: 1, gap: 8 }}>
+                <label className="sw-btn sw-btn-sm" style={{ cursor: iconBusy ? 'wait' : 'pointer' }}>
+                  <Upload size={13} /> {iconBusy ? 'Đang tải...' : 'Đổi icon từ thiết bị'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    disabled={iconBusy}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      if (f) void handleSiteIconPick(f);
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="sw-btn sw-btn-sm"
+                  onClick={() => {
+                    setSiteIconUrl('./favicon.jpg');
+                    void onUpdateSiteSettings({ siteTitle, siteSubtitle, siteIconUrl: './favicon.jpg' });
+                  }}
+                >
+                  <RotateCcw size={13} /> Đặt lại Swordash(1).jpg
+                </button>
+              </div>
             </div>
             <div className="sw-row" style={{ alignItems: 'flex-end' }}>
               <div style={{ flex: 1, minWidth: 180 }}>
@@ -361,7 +484,7 @@ export function SettingsPage({
               <button
                 type="button"
                 className="sw-btn sw-btn-olive"
-                onClick={() => void onUpdateSiteSettings({ siteTitle, siteSubtitle })}
+                onClick={() => void onUpdateSiteSettings({ siteTitle, siteSubtitle, siteIconUrl })}
               >
                 Lưu thông tin
               </button>

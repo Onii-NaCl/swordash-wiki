@@ -141,6 +141,26 @@ export const BLOCK_REGISTRY: BlockMeta[] = [
       body: 'Nội dung mẹo hoặc cảnh báo...',
     }),
   },
+  {
+    type: 'character-model',
+    label: 'Model nhân vật (Skin & Vũ khí)',
+    description: 'Tủ đồ Spine 4.1 cử động thật: 35 skin (gồm Asuna), 24 vũ khí (gồm Tia chớp), 42 animation.',
+    icon: 'sparkles',
+    defaultTitle: 'Tủ đồ Skin & Vũ khí',
+    defaultColSpan: 2,
+    createData: () => ({
+      layoutMode: 'wardrobe',
+      defaultSkin: 'a1',
+      defaultWeapon: 'weapon/weapon1',
+      defaultAnim: 'idle_outdoor',
+      showDouyin: false,
+      showModItems: true,
+      autoPlay: true,
+      stageHeight: 460,
+      skinOverrides: {},
+      weaponOverrides: {},
+    }),
+  },
 ];
 
 export function getBlockMeta(type: BlockType): BlockMeta {

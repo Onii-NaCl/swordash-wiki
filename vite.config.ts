@@ -16,6 +16,7 @@ export default defineConfig({
           markdown: ['react-markdown', 'remark-gfm'],
           dnd: ['@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities'],
           icons: ['lucide-react'],
+          spine: ['@esotericsoftware/spine-webgl'],
         },
       },
     },

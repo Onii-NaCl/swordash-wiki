@@ -23,6 +23,94 @@ export function saveWallpaper(url: string) {
   } catch { /* ignore */ }
 }
 
+// IndexedDB storage for device-uploaded wallpaper images (works on PC & mobile without 5MB localStorage limit)
+const IDB_NAME = 'sw_wiki_prefs';
+const IDB_STORE = 'kv';
+const IDB_KEY_WALLPAPER = 'wallpaper_blob';
+
+function openPrefsDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) {
+        db.createObjectStore(IDB_STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error ?? new Error('Không mở được IndexedDB.'));
+  });
+}
+
+export async function saveWallpaperBlob(blob: Blob): Promise<void> {
+  const db = await openPrefsDb();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    tx.objectStore(IDB_STORE).put(blob, IDB_KEY_WALLPAPER);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error ?? new Error('Không lưu được ảnh nền.'));
+  });
+  db.close();
+}
+
+export async function loadWallpaperBlob(): Promise<Blob | null> {
+  try {
+    const db = await openPrefsDb();
+    const res = await new Promise<Blob | null>((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const req = tx.objectStore(IDB_STORE).get(IDB_KEY_WALLPAPER);
+      req.onsuccess = () => resolve(req.result instanceof Blob ? req.result : null);
+      req.onerror = () => reject(req.error);
+    });
+    db.close();
+    return res;
+  } catch {
+    return null;
+  }
+}
+
+export async function clearWallpaperBlob(): Promise<void> {
+  try {
+    const db = await openPrefsDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).delete(IDB_KEY_WALLPAPER);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  } catch { /* ignore */ }
+}
+
+export async function compressImageFile(file: File, maxSide = 1920, quality = 0.86): Promise<Blob> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Không đọc được định dạng ảnh này.'));
+      el.src = url;
+    });
+    const w0 = img.naturalWidth || img.width;
+    const h0 = img.naturalHeight || img.height;
+    if (!w0 || !h0) throw new Error('Kích thước ảnh không hợp lệ.');
+    const scale = Math.min(1, maxSide / Math.max(w0, h0));
+    const w = Math.max(1, Math.round(w0 * scale));
+    const h = Math.max(1, Math.round(h0 * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return file;
+    ctx.drawImage(img, 0, 0, w, h);
+    const outType = file.type === 'image/png' && file.size < 1_500_000 ? 'image/png' : 'image/webp';
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, outType, quality));
+    return blob ?? file;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 export function loadTheme(): ThemeId | null {
   try {
     return (localStorage.getItem(K_THEME) as ThemeId) || null;

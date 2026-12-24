@@ -93,8 +93,8 @@ button {
 }
 
 .sw-brand-badge {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: 9px;
   background: var(--accent-bg);
   color: var(--accent-text);
@@ -106,12 +106,27 @@ button {
   clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
 }
 
+.sw-brand-logo-img {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
 .sw-brand-meta { min-width: 0; overflow: hidden; }
 .sw-brand-title { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sw-brand-sub { font-size: 11px; color: var(--sidebar-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .sw-sidebar-actions { padding: 8px 10px 4px; display: flex; flex-direction: column; gap: 2px; }
 .sw-sidebar-scroll { flex: 1; overflow-y: auto; padding: 6px 10px 14px; }
+.sw-nav-list { display: flex; flex-direction: column; gap: 2px; width: 100%; }
+.sw-nav-group { width: 100%; }
+
+.sw-collapse-btn-desktop { display: flex; }
+.sw-close-btn-mobile { display: none; }
 
 .sw-nav-group-btn {
   width: 100%;
@@ -133,10 +148,12 @@ button {
   display: flex;
   align-items: center;
   gap: 2px;
+  width: 100%;
   border-radius: var(--radius-sm);
 }
 
 .sw-nav-item {
+  width: 100%;
   flex: 1;
   min-width: 0;
   border: 0;
@@ -153,6 +170,8 @@ button {
   position: relative;
   transition: background 0.14s ease;
 }
+
+.sw-nav-item svg { flex-shrink: 0; }
 
 .sw-nav-item:hover { background: var(--sidebar-hover); }
 .sw-nav-item.is-active { background: var(--sidebar-active); font-weight: 600; }
@@ -178,6 +197,7 @@ button {
   display: grid;
   place-items: center;
   cursor: grab;
+  flex-shrink: 0;
 }
 .sw-nav-drag:hover { background: var(--sidebar-hover); color: var(--sidebar-text); }
 
@@ -187,6 +207,43 @@ button {
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+/* Desktop collapsed sidebar — exact centered icons, active rail outside button (no overlap) */
+@media (min-width: 1024px) {
+  .sw-sidebar.is-collapsed .sw-sidebar-brand {
+    justify-content: center;
+    padding: 10px 0;
+  }
+  .sw-sidebar.is-collapsed .sw-sidebar-actions,
+  .sw-sidebar.is-collapsed .sw-sidebar-scroll,
+  .sw-sidebar.is-collapsed .sw-sidebar-footer {
+    padding-left: 0;
+    padding-right: 0;
+    align-items: center;
+  }
+  .sw-sidebar.is-collapsed .sw-nav-list,
+  .sw-sidebar.is-collapsed .sw-nav-group,
+  .sw-sidebar.is-collapsed .sw-nav-item-wrap {
+    align-items: center;
+    justify-content: center;
+  }
+  .sw-sidebar.is-collapsed .sw-nav-item {
+    width: 42px;
+    height: 40px;
+    flex: 0 0 40px;
+    margin: 0 auto;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+    border-radius: 10px;
+  }
+  .sw-sidebar.is-collapsed .sw-nav-item.is-active::before {
+    left: -11px;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+  }
 }
 
 /* Main area */
@@ -952,8 +1009,215 @@ button {
   .sw-detail-panel { width: min(380px, 94vw); top: 0; z-index: 60; }
 }
 
+/* ================================
+   Wallpaper Upload Preview
+   ================================ */
+.sw-wallpaper-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-tile);
+}
+
+.sw-wallpaper-preview {
+  width: 140px;
+  height: 78px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-card);
+  flex-shrink: 0;
+}
+
+/* ================================
+   Spine 4.1 Character Model Wardrobe
+   ================================ */
+.sw-wardrobe-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(290px, 0.82fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.sw-wardrobe-layout.is-compact {
+  grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);
+}
+
+.sw-spine-stage-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--surface-tile);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.sw-spine-viewport {
+  position: relative;
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 72%, rgba(253, 214, 123, 0.16), transparent 56%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(0, 0, 0, 0.10) 100%);
+  border: 1px solid var(--border);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.sw-spine-viewport:active {
+  cursor: grabbing;
+}
+
+.sw-spine-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sw-spine-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+  background: var(--surface-card);
+  pointer-events: none;
+}
+
+.sw-spine-quickbar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sw-spine-switcher {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: var(--surface-card);
+  border: 1px solid var(--border);
+}
+
+.sw-spine-switcher-meta {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.sw-spine-switcher-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.sw-spine-switcher-val {
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sw-spine-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sw-wardrobe-panel {
+  background: var(--surface-tile);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sw-wardrobe-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.sw-wardrobe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+  gap: 7px;
+  max-height: 410px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.sw-wardrobe-tile {
+  position: relative;
+  border: 1px solid var(--border);
+  background: var(--surface-card);
+  border-radius: 10px;
+  padding: 9px 7px 8px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.sw-wardrobe-tile:hover {
+  background: var(--surface-tile-hover);
+  border-color: var(--border-strong);
+}
+
+.sw-wardrobe-tile:hover .sw-tile-check {
+  opacity: 1;
+}
+
+.sw-wardrobe-tile.is-active {
+  border-color: var(--accent);
+  background: var(--surface-card-strong);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.sw-wardrobe-tile-name {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  padding-right: 16px;
+}
+
+.sw-wardrobe-tile-sub {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 @media (max-width: 1023px) {
   .sw-mobile-menu-btn { display: inline-flex; }
+  .sw-collapse-btn-desktop { display: none; }
+  .sw-close-btn-mobile { display: flex; }
   .sw-sidebar { transform: translateX(-100%); width: 268px !important; }
   .sw-sidebar.is-mobile-open { transform: translateX(0); }
   .sw-sidebar-backdrop { display: block; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 38; }
@@ -966,6 +1230,9 @@ button {
   .sw-item-hero-card { grid-template-columns: 1fr; }
   .sw-editor-grid { grid-template-columns: 1fr; }
   .sw-editor-grid .is-wide { grid-column: span 1; }
+  .sw-wardrobe-layout,
+  .sw-wardrobe-layout.is-compact { grid-template-columns: 1fr; }
+  .sw-spine-quickbar { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 640px) {

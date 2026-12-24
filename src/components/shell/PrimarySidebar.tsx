@@ -27,14 +27,39 @@ import {
   Settings,
   Table2,
   Trash2,
+  X,
 } from 'lucide-react';
 import type { WikiPage } from '../../types/wiki';
 import { WikiIcon } from '../../lib/icons';
 
+function BrandBadge({ iconUrl, title }: { iconUrl?: string; title: string }) {
+  const [imgErr, setImgErr] = useState(false);
+  const src = iconUrl?.trim() || './favicon.jpg';
+  const fallback = title
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((s) => s[0]?.toUpperCase() ?? '')
+    .join('') || 'SW';
+
+  if (imgErr || !src) {
+    return <div className="sw-brand-badge">{fallback}</div>;
+  }
+
+  return (
+    <img
+      src={src}
+      alt={title}
+      className="sw-brand-logo-img"
+      onError={() => setImgErr(true)}
+    />
+  );
+}
+
 function SortableNavRow({
   page,
   active,
-  collapsed,
+  iconOnly,
   editMode,
   onSelect,
   onEdit,
@@ -42,7 +67,7 @@ function SortableNavRow({
 }: {
   page: WikiPage;
   active: boolean;
-  collapsed: boolean;
+  iconOnly: boolean;
   editMode: boolean;
   onSelect: () => void;
   onEdit: () => void;
@@ -57,7 +82,7 @@ function SortableNavRow({
 
   return (
     <div ref={setNodeRef} style={style} className="sw-nav-item-wrap">
-      {editMode && !collapsed && (
+      {editMode && !iconOnly && (
         <button type="button" className="sw-nav-drag" title="Kéo để sắp xếp" {...attributes} {...listeners}>
           <GripVertical size={13} />
         </button>
@@ -66,13 +91,13 @@ function SortableNavRow({
         type="button"
         className={`sw-nav-item ${active ? 'is-active' : ''}`}
         onClick={onSelect}
-        title={collapsed ? page.title : undefined}
-        style={collapsed ? { justifyContent: 'center', padding: '9px 0' } : undefined}
+        title={iconOnly ? page.title : undefined}
+        aria-label={page.title}
       >
         <WikiIcon name={page.icon} size={17} />
-        {!collapsed && <span className="sw-nav-label">{page.title}</span>}
+        {!iconOnly && <span className="sw-nav-label">{page.title}</span>}
       </button>
-      {editMode && !collapsed && (
+      {editMode && !iconOnly && (
         <>
           <button type="button" className="sw-nav-drag" title="Sửa mục" onClick={onEdit}>
             <Pencil size={12} />
@@ -89,6 +114,7 @@ function SortableNavRow({
 export function PrimarySidebar({
   siteTitle,
   siteSubtitle,
+  siteIconUrl,
   pages,
   activePageId,
   isSettingsActive,
@@ -99,6 +125,7 @@ export function PrimarySidebar({
   editMode,
   onToggleCollapse,
   onCloseMobile,
+  onEditBrand,
   onSelectPage,
   onOpenBulkEditor,
   onOpenSettings,
@@ -109,6 +136,7 @@ export function PrimarySidebar({
 }: {
   siteTitle: string;
   siteSubtitle: string;
+  siteIconUrl?: string;
   pages: WikiPage[];
   activePageId: string;
   isSettingsActive: boolean;
@@ -119,6 +147,7 @@ export function PrimarySidebar({
   editMode: boolean;
   onToggleCollapse: () => void;
   onCloseMobile: () => void;
+  onEditBrand: () => void;
   onSelectPage: (id: string) => void;
   onOpenBulkEditor: () => void;
   onOpenSettings: () => void;
@@ -133,7 +162,9 @@ export function PrimarySidebar({
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
-  // Group pages preserving order
+  // Never collapse labels inside the open mobile drawer
+  const iconOnly = collapsed && !mobileOpen;
+
   const groups: Array<{ name: string; items: WikiPage[] }> = [];
   for (const p of pages) {
     const g = p.navGroup || 'Chung';
@@ -158,27 +189,50 @@ export function PrimarySidebar({
   return (
     <>
       {mobileOpen && <div className="sw-sidebar-backdrop" onClick={onCloseMobile} />}
-      <aside className={`sw-sidebar ${collapsed ? 'is-collapsed' : ''} ${mobileOpen ? 'is-mobile-open' : ''}`}>
+      <aside className={`sw-sidebar ${iconOnly ? 'is-collapsed' : ''} ${mobileOpen ? 'is-mobile-open' : ''}`}>
         <div className="sw-sidebar-brand">
-          <div className="sw-brand-badge">SW</div>
-          {!collapsed && (
-            <div className="sw-brand-meta">
+          <BrandBadge key={siteIconUrl || 'default'} iconUrl={siteIconUrl} title={siteTitle} />
+          {!iconOnly && (
+            <div className="sw-brand-meta" style={{ flex: 1 }}>
               <div className="sw-brand-title">{siteTitle}</div>
               <div className="sw-brand-sub">{siteSubtitle}</div>
             </div>
           )}
+          {!iconOnly && editMode && canEdit && (
+            <button
+              type="button"
+              className="sw-nav-drag"
+              title="Sửa tên, phụ đề & icon web"
+              aria-label="Sửa tên, phụ đề và icon web"
+              onClick={onEditBrand}
+            >
+              <Pencil size={13} />
+            </button>
+          )}
         </div>
 
         <div className="sw-sidebar-actions">
+          {/* Desktop: collapse / expand toggle */}
           <button
             type="button"
-            className="sw-nav-item"
+            className="sw-nav-item sw-collapse-btn-desktop"
             onClick={onToggleCollapse}
-            style={collapsed ? { justifyContent: 'center', padding: '9px 0' } : undefined}
-            title={collapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
+            title={iconOnly ? 'Mở rộng menu' : 'Thu gọn menu'}
+            aria-label={iconOnly ? 'Mở rộng menu' : 'Thu gọn menu'}
           >
-            {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
-            {!collapsed && <span className="sw-nav-label">Thu gọn menu</span>}
+            {iconOnly ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+            {!iconOnly && <span className="sw-nav-label">Thu gọn menu</span>}
+          </button>
+
+          {/* Mobile: close drawer button */}
+          <button
+            type="button"
+            className="sw-nav-item sw-close-btn-mobile"
+            onClick={onCloseMobile}
+            aria-label="Đóng menu"
+          >
+            <X size={17} />
+            <span className="sw-nav-label">Đóng menu</span>
           </button>
         </div>
 
@@ -186,13 +240,13 @@ export function PrimarySidebar({
           {editMode ? (
             <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
               <SortableContext items={pages.map((p) => p.id)} strategy={verticalListSortingStrategy}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <div className="sw-nav-list">
                   {pages.map((p) => (
                     <SortableNavRow
                       key={p.id}
                       page={p}
-                      active={!isSettingsActive && activePageId === p.id}
-                      collapsed={collapsed}
+                      active={!isSettingsActive && !isBulkActive && activePageId === p.id}
+                      iconOnly={iconOnly}
                       editMode
                       onSelect={() => { onSelectPage(p.id); onCloseMobile(); }}
                       onEdit={() => onEditPage(p)}
@@ -206,8 +260,8 @@ export function PrimarySidebar({
             groups.map((grp) => {
               const isClosed = Boolean(closedGroups[grp.name]);
               return (
-                <div key={grp.name}>
-                  {!collapsed && (
+                <div key={grp.name} className="sw-nav-group">
+                  {!iconOnly && (
                     <button
                       type="button"
                       className="sw-nav-group-btn"
@@ -217,26 +271,29 @@ export function PrimarySidebar({
                       {isClosed ? <ChevronRight size={13} /> : <ChevronDown size={13} />}
                     </button>
                   )}
-                  {(!isClosed || collapsed) &&
-                    grp.items.map((p) => (
-                      <button
-                        key={p.id}
-                        type="button"
-                        className={`sw-nav-item ${!isSettingsActive && activePageId === p.id ? 'is-active' : ''}`}
-                        onClick={() => { onSelectPage(p.id); onCloseMobile(); }}
-                        title={collapsed ? p.title : undefined}
-                        style={collapsed ? { justifyContent: 'center', padding: '9px 0' } : undefined}
-                      >
-                        <WikiIcon name={p.icon} size={17} />
-                        {!collapsed && <span className="sw-nav-label">{p.title}</span>}
-                      </button>
-                    ))}
+                  {(!isClosed || iconOnly) && (
+                    <div className="sw-nav-list">
+                      {grp.items.map((p) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          className={`sw-nav-item ${!isSettingsActive && !isBulkActive && activePageId === p.id ? 'is-active' : ''}`}
+                          onClick={() => { onSelectPage(p.id); onCloseMobile(); }}
+                          title={iconOnly ? p.title : undefined}
+                          aria-label={p.title}
+                        >
+                          <WikiIcon name={p.icon} size={17} />
+                          {!iconOnly && <span className="sw-nav-label">{p.title}</span>}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               );
             })
           )}
 
-          {editMode && !collapsed && (
+          {editMode && !iconOnly && (
             <button
               type="button"
               className="sw-btn sw-btn-sm"
@@ -260,22 +317,22 @@ export function PrimarySidebar({
               type="button"
               className={`sw-nav-item ${isBulkActive ? 'is-active' : ''}`}
               onClick={() => { onOpenBulkEditor(); onCloseMobile(); }}
-              title={collapsed ? 'Sửa hàng loạt' : undefined}
-              style={collapsed ? { justifyContent: 'center', padding: '9px 0' } : undefined}
+              title={iconOnly ? 'Sửa hàng loạt' : undefined}
+              aria-label="Sửa hàng loạt"
             >
               <Table2 size={17} />
-              {!collapsed && <span className="sw-nav-label">Sửa hàng loạt</span>}
+              {!iconOnly && <span className="sw-nav-label">Sửa hàng loạt</span>}
             </button>
           )}
           <button
             type="button"
             className={`sw-nav-item ${isSettingsActive ? 'is-active' : ''}`}
             onClick={() => { onOpenSettings(); onCloseMobile(); }}
-            title={collapsed ? 'Cài đặt' : undefined}
-            style={collapsed ? { justifyContent: 'center', padding: '9px 0' } : undefined}
+            title={iconOnly ? 'Cài đặt' : undefined}
+            aria-label="Cài đặt"
           >
             <Settings size={17} />
-            {!collapsed && <span className="sw-nav-label">Cài đặt</span>}
+            {!iconOnly && <span className="sw-nav-label">Cài đặt</span>}
           </button>
         </div>
       </aside>

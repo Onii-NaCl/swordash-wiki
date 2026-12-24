@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from 'react';
+import { lazy, memo, Suspense, useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {
@@ -19,6 +19,7 @@ import type {
   CalloutData,
   CardGridData,
   CardGridItem,
+  CharacterModelData,
   ChecklistData,
   CompareData,
   DataTableData,
@@ -31,6 +32,8 @@ import type {
 } from '../../types/wiki';
 import { WikiIcon } from '../../lib/icons';
 import { normalizeVi, type ProgressMap } from '../../lib/storage';
+
+const CharacterModelBlock = lazy(() => import('./CharacterModelBlock'));
 
 export interface PageFilterState {
   query: string;
@@ -96,6 +99,17 @@ export function BlockRenderer({
       return <CompareView data={block.data as unknown as CompareData} />;
     case 'callout':
       return <CalloutView title={block.title} data={block.data as unknown as CalloutData} />;
+    case 'character-model':
+      return (
+        <Suspense fallback={<div className="sw-empty">Đang nạp tủ đồ Spine 4.1...</div>}>
+          <CharacterModelBlock
+            blockId={block.id}
+            data={block.data as unknown as CharacterModelData}
+            progress={progress}
+            onToggleProgress={onToggleProgress}
+          />
+        </Suspense>
+      );
     default:
       return <div className="sw-muted">Loại khối chưa hỗ trợ: {block.type}</div>;
   }

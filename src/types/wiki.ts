@@ -17,7 +17,8 @@ export type BlockType =
   | 'tabs-accordion'
   | 'gallery'
   | 'compare'
-  | 'callout';
+  | 'callout'
+  | 'character-model';
 
 export interface WikiPage {
   id: string;
@@ -49,6 +50,7 @@ export interface WikiBlock<T = Record<string, unknown>> {
 export interface WikiSettings {
   siteTitle: string;
   siteSubtitle: string;
+  siteIconUrl?: string;
   defaultTheme: ThemeId;
   updatedAt: string;
   updatedBy: string;
@@ -223,6 +225,26 @@ export interface CompareData {
 export interface CalloutData {
   variant: 'info' | 'tip' | 'warning' | 'important';
   body: string;
+}
+
+export interface SkinOverrideMeta {
+  displayName?: string;
+  note?: string;
+  source?: string;
+  hidden?: boolean;
+}
+
+export interface CharacterModelData {
+  layoutMode: 'wardrobe' | 'compact';
+  defaultSkin: string;
+  defaultWeapon: string;
+  defaultAnim: string;
+  showDouyin?: boolean;
+  showModItems?: boolean;
+  autoPlay?: boolean;
+  stageHeight?: number;
+  skinOverrides?: Record<string, SkinOverrideMeta>;
+  weaponOverrides?: Record<string, SkinOverrideMeta>;
 }
 
 export interface WikiSnapshot {

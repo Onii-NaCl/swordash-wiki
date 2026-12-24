@@ -57,6 +57,7 @@ function mapSettings(row: Record<string, unknown> | null): WikiSettings {
   return {
     siteTitle: String(row.site_title ?? 'Swordash Wiki'),
     siteSubtitle: String(row.site_subtitle ?? 'Cẩm nang tự thiết kế'),
+    siteIconUrl: String(row.site_icon_url ?? './favicon.jpg') || './favicon.jpg',
     defaultTheme: (String(row.default_theme ?? 'swordash-day') as ThemeId),
     updatedAt: String(row.updated_at ?? ''),
     updatedBy: String(row.updated_by ?? ''),

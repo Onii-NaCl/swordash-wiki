@@ -1,0 +1,762 @@
+{
+  "spineVersion": "4.1.24",
+  "atlasFile": "unit_hr.atlas",
+  "skelFile": "unit_hr.skel",
+  "textureFile": "unit_hr.png",
+  "textureSize": [
+    2048,
+    2048
+  ],
+  "pma": false,
+  "slotCount": 50,
+  "bodySkins": [
+    {
+      "id": "a1",
+      "skinId": "skin_1",
+      "name": "A1",
+      "enName": "a1",
+      "series": "sailor",
+      "seriesLabel": "Thủy thủ (Sailor)",
+      "source": "",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "a2",
+      "skinId": "skin_3",
+      "name": "Xấu hổ",
+      "enName": "Shy",
+      "series": "sailor",
+      "seriesLabel": "Thủy thủ (Sailor)",
+      "source": "",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "a3",
+      "skinId": "skin_2",
+      "name": "Màu xanh da trời",
+      "enName": "Blue",
+      "series": "sailor",
+      "seriesLabel": "Thủy thủ (Sailor)",
+      "source": "sign_skin",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "a4",
+      "skinId": "skin_14",
+      "name": "Tóc dài",
+      "enName": "Tress",
+      "series": "sailor",
+      "seriesLabel": "Thủy thủ (Sailor)",
+      "source": "achievement|ACHIEVEMENT:ENDLESS_X:20",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "a5",
+      "skinId": "skin_17",
+      "name": "A5",
+      "enName": "a5",
+      "series": "sailor",
+      "seriesLabel": "Thủy thủ (Sailor)",
+      "source": "achievement|ACHIEVEMENT:STAR_THREE_X:6",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "a6",
+      "skinId": "skin_25",
+      "name": "Thân thiện",
+      "enName": "Friendly",
+      "series": "sailor",
+      "seriesLabel": "Thủy thủ (Sailor)",
+      "source": "battle_pass_s2|COMMON:hero_level:1",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "b1",
+      "skinId": "skin_4",
+      "name": "B1",
+      "enName": "b1",
+      "series": "maid",
+      "seriesLabel": "Hầu gái (Maid)",
+      "source": "",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "b1_douyin",
+      "skinId": "skin_4",
+      "name": "B1 (Douyin)",
+      "enName": "b1",
+      "series": "maid",
+      "seriesLabel": "Hầu gái (Maid)",
+      "source": "",
+      "isMod": false,
+      "isDouyin": true
+    },
+    {
+      "id": "b2",
+      "skinId": "skin_5",
+      "name": "Bóng tối",
+      "enName": "Dark",
+      "series": "maid",
+      "seriesLabel": "Hầu gái (Maid)",
+      "source": "",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "b2_douyin",
+      "skinId": "skin_5",
+      "name": "Bóng tối (Douyin)",
+      "enName": "Dark",
+      "series": "maid",
+      "seriesLabel": "Hầu gái (Maid)",
+      "source": "",
+      "isMod": false,
+      "isDouyin": true
+    },
+    {
+      "id": "b3",
+      "skinId": "skin_19",
+      "name": "mèo con",
+      "enName": "Kitty",
+      "series": "maid",
+      "seriesLabel": "Hầu gái (Maid)",
+      "source": "",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "b3_douyin",
+      "skinId": "skin_19",
+      "name": "mèo con (Douyin)",
+      "enName": "Kitty",
+      "series": "maid",
+      "seriesLabel": "Hầu gái (Maid)",
+      "source": "",
+      "isMod": false,
+      "isDouyin": true
+    },
+    {
+      "id": "c1",
+      "skinId": "skin_6",
+      "name": "#[classic]",
+      "enName": "#[classic]",
+      "series": "swim",
+      "seriesLabel": "Đồ bơi (Swim)",
+      "source": "",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "c1_douyin",
+      "skinId": "skin_6",
+      "name": "#[classic] (Douyin)",
+      "enName": "#[classic]",
+      "series": "swim",
+      "seriesLabel": "Đồ bơi (Swim)",
+      "source": "",
+      "isMod": false,
+      "isDouyin": true
+    },
+    {
+      "id": "c2",
+      "skinId": "skin_7",
+      "name": "Tiệc bãi biển",
+      "enName": "Sea",
+      "series": "swim",
+      "seriesLabel": "Đồ bơi (Swim)",
+      "source": "",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "c2_douyin",
+      "skinId": "skin_7",
+      "name": "Tiệc bãi biển (Douyin)",
+      "enName": "Sea",
+      "series": "swim",
+      "seriesLabel": "Đồ bơi (Swim)",
+      "source": "",
+      "isMod": false,
+      "isDouyin": true
+    },
+    {
+      "id": "c3",
+      "skinId": "skin_8",
+      "name": "Cựu chiến binh",
+      "enName": "Veteran",
+      "series": "swim",
+      "seriesLabel": "Đồ bơi (Swim)",
+      "source": "",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "c3_douyin",
+      "skinId": "skin_8",
+      "name": "Cựu chiến binh (Douyin)",
+      "enName": "Veteran",
+      "series": "swim",
+      "seriesLabel": "Đồ bơi (Swim)",
+      "source": "",
+      "isMod": false,
+      "isDouyin": true
+    },
+    {
+      "id": "c4",
+      "skinId": "skin_26",
+      "name": "Dấu yêu",
+      "enName": "Darling",
+      "series": "swim",
+      "seriesLabel": "Đồ bơi (Swim)",
+      "source": "battle_pass_s1|COMMON:hero_level:50",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "d1",
+      "skinId": "skin_9",
+      "name": "D1",
+      "enName": "d1",
+      "series": "sport",
+      "seriesLabel": "Thể thao (Sport)",
+      "source": "",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "d2",
+      "skinId": "skin_10",
+      "name": "Sản xuất tại Shenzhen",
+      "enName": "Made in Shenzhen",
+      "series": "sport",
+      "seriesLabel": "Thể thao (Sport)",
+      "source": "achievement|ACHIEVEMENT:ENDLESS_X:50",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "d3",
+      "skinId": "skin_11",
+      "name": "Chuyên nghiệp",
+      "enName": "Pro",
+      "series": "sport",
+      "seriesLabel": "Thể thao (Sport)",
+      "source": "",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "e1",
+      "skinId": "skin_12",
+      "name": "E1",
+      "enName": "e1",
+      "series": "bunny",
+      "seriesLabel": "Thỏ (Bunny)",
+      "source": "",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "e2",
+      "skinId": "skin_13",
+      "name": "Màu đỏ",
+      "enName": "Red",
+      "series": "bunny",
+      "seriesLabel": "Thỏ (Bunny)",
+      "source": "",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "e3",
+      "skinId": "skin_24",
+      "name": "Fancy",
+      "enName": "Fancy",
+      "series": "bunny",
+      "seriesLabel": "Thỏ (Bunny)",
+      "source": "battle_pass_s1|COMMON:hero_level:1",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "f1",
+      "skinId": "skin_15",
+      "name": "F1",
+      "enName": "f1",
+      "series": "samurai",
+      "seriesLabel": "Samurai",
+      "source": "",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "f2",
+      "skinId": "skin_27",
+      "name": "F2",
+      "enName": "f2",
+      "series": "samurai",
+      "seriesLabel": "Samurai",
+      "source": "",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "f3",
+      "skinId": "skin_28",
+      "name": "Vàng",
+      "enName": "Gold",
+      "series": "samurai",
+      "seriesLabel": "Samurai",
+      "source": "battle_pass_s3|COMMON:hero_level:1",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "g1",
+      "skinId": "skin_16",
+      "name": "G1",
+      "enName": "g1",
+      "series": "faker",
+      "seriesLabel": "Faker",
+      "source": "",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "g2",
+      "skinId": "skin_18",
+      "name": "Tự do",
+      "enName": "Freedom",
+      "series": "faker",
+      "seriesLabel": "Faker",
+      "source": "",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "h1",
+      "skinId": "skin_20",
+      "name": "H1",
+      "enName": "h1",
+      "series": "chp",
+      "seriesLabel": "Chữ thập / CHP",
+      "source": "",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "h2",
+      "skinId": "skin_21",
+      "name": "Cinnabar",
+      "enName": "Cinnabar",
+      "series": "chp",
+      "seriesLabel": "Chữ thập / CHP",
+      "source": "",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "h3",
+      "skinId": "skin_22",
+      "name": "Kongfu",
+      "enName": "Kongfu",
+      "series": "chp",
+      "seriesLabel": "Chữ thập / CHP",
+      "source": "",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "i1",
+      "skinId": "skin_23",
+      "name": "I1",
+      "enName": "i1",
+      "series": "ink",
+      "seriesLabel": "Thủy mặc (Ink)",
+      "source": "cumulative_recharge",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "id": "asuna",
+      "name": "Asuna (V2.3)",
+      "enName": "asuna",
+      "series": "mod",
+      "seriesLabel": "Mod",
+      "source": "Mod v2.4.6 / V2.3 (Mã ASUNA)",
+      "note": "Thân liền 1 mảnh KoB (slot[22]/[23]) + lót váy 2 lớp slot[49].",
+      "isMod": true,
+      "isDouyin": false
+    }
+  ],
+  "weaponSkins": [
+    {
+      "id": "weapon/weapon0",
+      "name": "Vũ khí weapon0",
+      "enName": "weapon/weapon0",
+      "source": "Gốc (không có tên trong equipment.txt)",
+      "isMod": false
+    },
+    {
+      "id": "weapon/weapon1",
+      "equipId": "101",
+      "name": "Equipment_Weapon_Frontline_Tachi",
+      "enName": "Equipment_Weapon_Frontline_Tachi",
+      "source": "Gốc v2.3.4",
+      "isMod": false
+    },
+    {
+      "id": "weapon/weapon2",
+      "equipId": "151",
+      "name": "Equipment_Weapon_Survivor_Machete",
+      "enName": "Equipment_Weapon_Survivor_Machete",
+      "source": "Gốc v2.3.4",
+      "isMod": false
+    },
+    {
+      "id": "weapon/weapon3",
+      "equipId": "201",
+      "name": "Equipment_Weapon_Ranger_Sword",
+      "enName": "Equipment_Weapon_Ranger_Sword",
+      "source": "Gốc v2.3.4",
+      "isMod": false
+    },
+    {
+      "id": "weapon/weapon4",
+      "equipId": "251",
+      "name": "Equipment_Weapon_Security_Blade",
+      "enName": "Equipment_Weapon_Security_Blade",
+      "source": "Gốc v2.3.4",
+      "isMod": false
+    },
+    {
+      "id": "weapon/weapon5",
+      "equipId": "301",
+      "name": "Equipment_Weapon_Guardian_Edge",
+      "enName": "Equipment_Weapon_Guardian_Edge",
+      "source": "Gốc v2.3.4",
+      "isMod": false
+    },
+    {
+      "id": "weapon/weapon6",
+      "equipId": "351",
+      "name": "Equipment_Weapon_Ripper_Saw",
+      "enName": "Equipment_Weapon_Ripper_Saw",
+      "source": "Gốc v2.3.4",
+      "isMod": false
+    },
+    {
+      "id": "weapon/weapon7",
+      "equipId": "401",
+      "name": "Equipment_Weapon_DarkNight_Bayonet",
+      "enName": "Equipment_Weapon_DarkNight_Bayonet",
+      "source": "Gốc v2.3.4",
+      "isMod": false
+    },
+    {
+      "id": "weapon/weapon8",
+      "equipId": "451",
+      "name": "Equipment_Weapon_Mutant_Talon",
+      "enName": "Equipment_Weapon_Mutant_Talon",
+      "source": "Gốc v2.3.4",
+      "isMod": false
+    },
+    {
+      "id": "weapon/weapon9",
+      "equipId": "1002",
+      "name": "weapon_x_wordsofwind",
+      "enName": "weapon_x_wordsofwind",
+      "source": "Gốc v2.3.4",
+      "isMod": false
+    },
+    {
+      "id": "weapon/weapon10",
+      "equipId": "1001",
+      "name": "weapon_x_moonveil",
+      "enName": "weapon_x_moonveil",
+      "source": "Gốc v2.3.4",
+      "isMod": false
+    },
+    {
+      "id": "weapon/weapon11",
+      "equipId": "1003",
+      "name": "weapon_x_uncertainty",
+      "enName": "weapon_x_uncertainty",
+      "source": "Gốc v2.3.4",
+      "isMod": false
+    },
+    {
+      "id": "weapon/weapon12",
+      "equipId": "1004",
+      "name": "weapon_x_whisper",
+      "enName": "weapon_x_whisper",
+      "source": "Gốc v2.3.4",
+      "isMod": false
+    },
+    {
+      "id": "weapon/weapon13",
+      "equipId": "1005",
+      "name": "weapon_x_sakura",
+      "enName": "weapon_x_sakura",
+      "source": "Gốc v2.3.4",
+      "isMod": false
+    },
+    {
+      "id": "weapon/weapon14",
+      "equipId": "1006",
+      "name": "weapon_x_sparklingfang",
+      "enName": "weapon_x_sparklingfang",
+      "source": "Gốc v2.3.4",
+      "isMod": false
+    },
+    {
+      "id": "weapon/weapon15",
+      "equipId": "1008",
+      "name": "weapon_x_inkshadow",
+      "enName": "weapon_x_inkshadow",
+      "source": "Gốc v2.3.4",
+      "isMod": false
+    },
+    {
+      "id": "weapon/weapon16",
+      "equipId": "1007",
+      "name": "weapon_x_ribofshark",
+      "enName": "weapon_x_ribofshark",
+      "source": "Gốc v2.3.4",
+      "isMod": false
+    },
+    {
+      "id": "weapon/weapon17",
+      "equipId": "1009",
+      "name": "weapon_x_kryptonstar",
+      "enName": "weapon_x_kryptonstar",
+      "source": "Gốc v2.3.4",
+      "isMod": false
+    },
+    {
+      "id": "weapon/weapon18",
+      "equipId": "1010",
+      "name": "Kiếm Giả Mạo",
+      "enName": "weapon_x_faker",
+      "source": "Mod v2.4.3",
+      "isMod": true
+    },
+    {
+      "id": "weapon/weapon19",
+      "equipId": "1011",
+      "name": "Lưỡi Hái Hồn",
+      "enName": "weapon_x_blackghost",
+      "source": "Mod v2.4.3",
+      "isMod": true
+    },
+    {
+      "id": "weapon/weapon20",
+      "equipId": "1012",
+      "name": "Huyết Kiếm (1012)",
+      "enName": "weapon_x_crimson",
+      "source": "Mod v2.4.4",
+      "isMod": true
+    },
+    {
+      "id": "weapon/weapon21",
+      "equipId": "1013",
+      "name": "Elucidator",
+      "enName": "weapon_x_elucidator",
+      "source": "Mod v2.4.5",
+      "isMod": true
+    },
+    {
+      "id": "weapon/weapon22",
+      "equipId": "533",
+      "name": "Dark Repulser",
+      "enName": "Equipment_Disc_dark_repulser",
+      "source": "Mod v2.4.5",
+      "isMod": true
+    },
+    {
+      "id": "weapon/weapon23",
+      "equipId": "1014",
+      "name": "Tia chớp",
+      "enName": "weapon_x_tiachop",
+      "source": "Mod v2.4.7",
+      "isMod": true
+    }
+  ],
+  "animations": [
+    {
+      "name": "attack_1",
+      "group": "attack"
+    },
+    {
+      "name": "attack_2",
+      "group": "attack"
+    },
+    {
+      "name": "attack_3",
+      "group": "attack"
+    },
+    {
+      "name": "attack_4",
+      "group": "attack"
+    },
+    {
+      "name": "attack_5",
+      "group": "attack"
+    },
+    {
+      "name": "attack_6",
+      "group": "attack"
+    },
+    {
+      "name": "attack_execute",
+      "group": "attack"
+    },
+    {
+      "name": "attack_skill_1",
+      "group": "skill"
+    },
+    {
+      "name": "attack_skill_2",
+      "group": "skill"
+    },
+    {
+      "name": "attack_skill_3",
+      "group": "skill"
+    },
+    {
+      "name": "attack_skill_4",
+      "group": "skill"
+    },
+    {
+      "name": "attack_skill_6",
+      "group": "skill"
+    },
+    {
+      "name": "attack_skill_7",
+      "group": "skill"
+    },
+    {
+      "name": "attack_skill_8",
+      "group": "skill"
+    },
+    {
+      "name": "attack_skill_9",
+      "group": "skill"
+    },
+    {
+      "name": "attack_skill_10",
+      "group": "skill"
+    },
+    {
+      "name": "attack_skill_11",
+      "group": "skill"
+    },
+    {
+      "name": "come_1",
+      "group": "move"
+    },
+    {
+      "name": "dash",
+      "group": "move"
+    },
+    {
+      "name": "dash_execute",
+      "group": "move"
+    },
+    {
+      "name": "dead",
+      "group": "other"
+    },
+    {
+      "name": "dead_blue",
+      "group": "other"
+    },
+    {
+      "name": "dead_gold",
+      "group": "other"
+    },
+    {
+      "name": "float_1",
+      "group": "move"
+    },
+    {
+      "name": "float_2",
+      "group": "move"
+    },
+    {
+      "name": "hit",
+      "group": "other"
+    },
+    {
+      "name": "hit_block",
+      "group": "other"
+    },
+    {
+      "name": "idle",
+      "group": "lobby"
+    },
+    {
+      "name": "idle_outdoor",
+      "group": "lobby"
+    },
+    {
+      "name": "idle_outdoor_short",
+      "group": "lobby"
+    },
+    {
+      "name": "motor_come",
+      "group": "move"
+    },
+    {
+      "name": "motor_off",
+      "group": "move"
+    },
+    {
+      "name": "motor_on",
+      "group": "move"
+    },
+    {
+      "name": "run",
+      "group": "move"
+    },
+    {
+      "name": "stairs_off",
+      "group": "move"
+    },
+    {
+      "name": "stairs_on",
+      "group": "move"
+    },
+    {
+      "name": "stand",
+      "group": "lobby"
+    },
+    {
+      "name": "ult_1",
+      "group": "ult"
+    },
+    {
+      "name": "ult_2",
+      "group": "ult"
+    },
+    {
+      "name": "ult_3",
+      "group": "ult"
+    },
+    {
+      "name": "ult_4",
+      "group": "ult"
+    },
+    {
+      "name": "walk_off",
+      "group": "move"
+    }
+  ]
+}

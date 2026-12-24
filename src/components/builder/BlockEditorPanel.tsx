@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ExternalLink, Plus, Settings2, Table2, Trash2, Upload } from 'lucide-react';
 import type {
   CalloutData,
   CardGridData,
+  CharacterModelData,
   ChecklistData,
   CompareData,
   CustomFieldDef,
@@ -11,6 +12,7 @@ import type {
   GalleryData,
   MarkdownData,
   NavTilesData,
+  SkinOverrideMeta,
   TabsAccordionData,
   WikiBlock,
   WikiPage,
@@ -18,6 +20,7 @@ import type {
 import { genId } from '../../lib/storage';
 import { uploadWikiImage } from '../../lib/wikiClient';
 import { SchemaModal } from './SchemaModal';
+import { loadHero01Manifest, type Hero01Manifest } from '../blocks/CharacterModelBlock';
 
 export function BlockEditorPanel({
   block,
@@ -110,6 +113,12 @@ export function BlockEditorPanel({
       )}
       {block.type === 'compare' && (
         <CompareEditor data={data as unknown as CompareData} onChange={(d) => setData(d as unknown as Record<string, unknown>)} />
+      )}
+      {block.type === 'character-model' && (
+        <CharacterModelEditor
+          data={data as unknown as CharacterModelData}
+          onChange={(d) => setData(d as unknown as Record<string, unknown>)}
+        />
       )}
 
       <div className="sw-row" style={{ justifyContent: 'flex-end', marginTop: 18, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
@@ -561,6 +570,173 @@ function CompareEditor({ data, onChange }: { data: CompareData; onChange: (d: Co
           </div>
         </div>
       ))}
+    </>
+  );
+}
+
+function CharacterModelEditor({
+  data,
+  onChange,
+}: {
+  data: CharacterModelData;
+  onChange: (d: CharacterModelData) => void;
+}) {
+  const [manifest, setManifest] = useState<Hero01Manifest | null>(null);
+  const [ovTab, setOvTab] = useState<'skin' | 'weapon'>('skin');
+
+  useEffect(() => {
+    let active = true;
+    loadHero01Manifest()
+      .then((m) => { if (active) setManifest(m); })
+      .catch(() => { /* fallback to plain inputs */ });
+    return () => { active = false; };
+  }, []);
+
+  const skinOv = data.skinOverrides ?? {};
+  const weaponOv = data.weaponOverrides ?? {};
+
+  const patchOverride = (kind: 'skin' | 'weapon', id: string, p: Partial<SkinOverrideMeta>) => {
+    if (kind === 'skin') {
+      onChange({ ...data, skinOverrides: { ...skinOv, [id]: { ...(skinOv[id] ?? {}), ...p } } });
+    } else {
+      onChange({ ...data, weaponOverrides: { ...weaponOv, [id]: { ...(weaponOv[id] ?? {}), ...p } } });
+    }
+  };
+
+  return (
+    <>
+      <div className="sw-field">
+        <label className="sw-label">Bố cục hiển thị</label>
+        <select
+          className="sw-select"
+          value={data.layoutMode ?? 'wardrobe'}
+          onChange={(e) => onChange({ ...data, layoutMode: e.target.value as 'wardrobe' | 'compact' })}
+        >
+          <option value="wardrobe">Tủ đồ đầy đủ (Sân khấu + Lưới Skin/Vũ khí)</option>
+          <option value="compact">Thu gọn (Sân khấu + Dropdown nhanh)</option>
+        </select>
+      </div>
+
+      <div className="sw-field">
+        <label className="sw-label">Skin mặc định</label>
+        {manifest ? (
+          <select className="sw-select" value={data.defaultSkin || 'a1'} onChange={(e) => onChange({ ...data, defaultSkin: e.target.value })}>
+            {manifest.bodySkins.map((s) => (
+              <option key={s.id} value={s.id}>{s.name} ({s.id})</option>
+            ))}
+          </select>
+        ) : (
+          <input className="sw-input" value={data.defaultSkin || 'a1'} onChange={(e) => onChange({ ...data, defaultSkin: e.target.value })} placeholder="a1 / asuna" />
+        )}
+      </div>
+
+      <div className="sw-field">
+        <label className="sw-label">Vũ khí mặc định</label>
+        {manifest ? (
+          <select className="sw-select" value={data.defaultWeapon || 'weapon/weapon1'} onChange={(e) => onChange({ ...data, defaultWeapon: e.target.value })}>
+            <option value="none">Không cầm vũ khí</option>
+            {manifest.weaponSkins.map((w) => (
+              <option key={w.id} value={w.id}>{w.name} ({w.id})</option>
+            ))}
+          </select>
+        ) : (
+          <input className="sw-input" value={data.defaultWeapon || 'weapon/weapon1'} onChange={(e) => onChange({ ...data, defaultWeapon: e.target.value })} placeholder="weapon/weapon23" />
+        )}
+      </div>
+
+      <div className="sw-field">
+        <label className="sw-label">Animation mặc định</label>
+        {manifest ? (
+          <select className="sw-select" value={data.defaultAnim || 'idle_outdoor'} onChange={(e) => onChange({ ...data, defaultAnim: e.target.value })}>
+            {manifest.animations.map((a) => (
+              <option key={a.name} value={a.name}>{a.name} ({a.group})</option>
+            ))}
+          </select>
+        ) : (
+          <input className="sw-input" value={data.defaultAnim || 'idle_outdoor'} onChange={(e) => onChange({ ...data, defaultAnim: e.target.value })} placeholder="idle_outdoor" />
+        )}
+      </div>
+
+      <div className="sw-field">
+        <label className="sw-label">Chiều cao sân khấu (px)</label>
+        <input
+          type="number"
+          className="sw-input"
+          min={280}
+          max={720}
+          step={20}
+          value={data.stageHeight ?? 460}
+          onChange={(e) => onChange({ ...data, stageHeight: Number(e.target.value) || 460 })}
+        />
+      </div>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14, fontSize: 13 }}>
+        <label className="sw-row">
+          <input type="checkbox" checked={data.autoPlay !== false} onChange={(e) => onChange({ ...data, autoPlay: e.target.checked })} />
+          Tự chạy animation khi mở trang
+        </label>
+        <label className="sw-row">
+          <input type="checkbox" checked={data.showModItems !== false} onChange={(e) => onChange({ ...data, showModItems: e.target.checked })} />
+          Hiện Skin & Vũ khí [Mod] (Asuna, 1010..1014)
+        </label>
+        <label className="sw-row">
+          <input type="checkbox" checked={Boolean(data.showDouyin)} onChange={(e) => onChange({ ...data, showDouyin: e.target.checked })} />
+          Hiện biến thể _douyin
+        </label>
+      </div>
+
+      {manifest && (
+        <div>
+          <div className="sw-between" style={{ marginBottom: 6 }}>
+            <label className="sw-label" style={{ margin: 0 }}>Tùy biến tên / ghi chú / ẩn mục</label>
+            <div className="sw-row" style={{ gap: 4 }}>
+              <button type="button" className={`sw-chip ${ovTab === 'skin' ? 'is-active' : ''}`} onClick={() => setOvTab('skin')}>Skin</button>
+              <button type="button" className={`sw-chip ${ovTab === 'weapon' ? 'is-active' : ''}`} onClick={() => setOvTab('weapon')}>Vũ khí</button>
+            </div>
+          </div>
+          <div style={{ maxHeight: 280, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
+            {(ovTab === 'skin' ? manifest.bodySkins : manifest.weaponSkins).map((item) => {
+              const cur = (ovTab === 'skin' ? skinOv[item.id] : weaponOv[item.id]) ?? {};
+              return (
+                <div key={item.id} style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 7, background: 'var(--surface-tile)' }}>
+                  <div className="sw-between" style={{ marginBottom: 4 }}>
+                    <span style={{ fontSize: 12, fontWeight: 700 }}>{item.id}</span>
+                    <label className="sw-row" style={{ fontSize: 11.5 }}>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(cur.hidden)}
+                        onChange={(e) => patchOverride(ovTab, item.id, { hidden: e.target.checked })}
+                      />
+                      Ẩn
+                    </label>
+                  </div>
+                  <input
+                    className="sw-input"
+                    style={{ marginBottom: 4, padding: '4px 7px', fontSize: 12 }}
+                    placeholder={`Tên hiển thị (${item.name})`}
+                    value={cur.displayName ?? ''}
+                    onChange={(e) => patchOverride(ovTab, item.id, { displayName: e.target.value })}
+                  />
+                  <input
+                    className="sw-input"
+                    style={{ marginBottom: 4, padding: '4px 7px', fontSize: 12 }}
+                    placeholder="Nguồn / cách nhận"
+                    value={cur.source ?? ''}
+                    onChange={(e) => patchOverride(ovTab, item.id, { source: e.target.value })}
+                  />
+                  <input
+                    className="sw-input"
+                    style={{ padding: '4px 7px', fontSize: 12 }}
+                    placeholder="Ghi chú / buff"
+                    value={cur.note ?? ''}
+                    onChange={(e) => patchOverride(ovTab, item.id, { note: e.target.value })}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </>
   );
 }

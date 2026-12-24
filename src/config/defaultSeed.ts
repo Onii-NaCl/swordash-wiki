@@ -3,6 +3,7 @@ import type { WikiPage, WikiSettings } from '../types/wiki';
 export const DEFAULT_SETTINGS: WikiSettings = {
   siteTitle: 'Swordash Wiki',
   siteSubtitle: 'Cẩm nang tự thiết kế',
+  siteIconUrl: './favicon.jpg',
   defaultTheme: 'swordash-day',
   updatedAt: new Date().toISOString(),
   updatedBy: 'system',

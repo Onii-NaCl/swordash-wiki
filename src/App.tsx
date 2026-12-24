@@ -22,6 +22,7 @@ import type {
 import { DEFAULT_PAGES, DEFAULT_SETTINGS } from './config/defaultSeed';
 import { THEME_OPTIONS } from './config/themes';
 import {
+  clearWallpaperBlob,
   genId,
   loadBlur,
   loadFontSize,
@@ -30,6 +31,7 @@ import {
   loadSidebarCollapsed,
   loadTheme,
   loadWallpaper,
+  loadWallpaperBlob,
   saveBlur,
   saveFontSize,
   saveProgress,
@@ -37,6 +39,7 @@ import {
   saveSidebarCollapsed,
   saveTheme,
   saveWallpaper,
+  saveWallpaperBlob,
   type ProgressMap,
 } from './lib/storage';
 import {
@@ -57,6 +60,7 @@ import {
   verifySession,
 } from './lib/wikiClient';
 import { PrimarySidebar } from './components/shell/PrimarySidebar';
+import { BrandModal } from './components/shell/BrandModal';
 import { DetailDrawer } from './components/shell/DetailDrawer';
 import { GlobalSearchModal } from './components/shell/GlobalSearchModal';
 import { PageMetaModal } from './components/shell/PageMetaModal';
@@ -112,12 +116,14 @@ export default function App() {
   const [blurOn, setBlurOn] = useState<boolean>(() => loadBlur());
   const [fontSize, setFontSize] = useState<'sm' | 'md' | 'lg'>(() => loadFontSize());
   const [wallpaperUrl, setWallpaperUrl] = useState<string>(() => loadWallpaper());
+  const [wallpaperBlobUrl, setWallpaperBlobUrl] = useState<string>('');
   const [progress, setProgress] = useState<ProgressMap>(() => loadProgress());
 
   const [session, setSession] = useState<SessionInfo | null>(() => loadSession());
   const [editMode, setEditMode] = useState(false);
 
   const [searchOpen, setSearchOpen] = useState(false);
+  const [brandModalOpen, setBrandModalOpen] = useState(false);
   const [pageModal, setPageModal] = useState<{ open: boolean; target: WikiPage | null }>({ open: false, target: null });
   const [pickerTarget, setPickerTarget] = useState<{ parentBlockId: string | null; tabKey: string | null } | null>(null);
   const [editingBlock, setEditingBlock] = useState<WikiBlock | null>(null);
@@ -153,21 +159,87 @@ export default function App() {
     saveFontSize(fontSize);
   }, [fontSize]);
 
+  // Load device-uploaded wallpaper blob from IndexedDB on mount
+  const blobUrlRef = useRef<string>('');
   useEffect(() => {
-    const clean = wallpaperUrl.trim();
-    saveWallpaper(clean);
-    if (clean && /^https?:\/\//i.test(clean)) {
-      document.documentElement.style.setProperty('--wallpaper-url', `url("${clean.replace(/"/g, '%22')}")`);
+    let active = true;
+    loadWallpaperBlob().then((blob) => {
+      if (!active || !blob) return;
+      const objUrl = URL.createObjectURL(blob);
+      if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current);
+      blobUrlRef.current = objUrl;
+      setWallpaperBlobUrl(objUrl);
+    });
+    return () => {
+      active = false;
+      if (blobUrlRef.current) {
+        URL.revokeObjectURL(blobUrlRef.current);
+        blobUrlRef.current = '';
+      }
+    };
+  }, []);
+
+  const wallpaperMode: 'none' | 'device' | 'url' = wallpaperBlobUrl
+    ? 'device'
+    : wallpaperUrl.trim() && /^https?:\/\//i.test(wallpaperUrl.trim())
+      ? 'url'
+      : 'none';
+  const activeWallpaper = wallpaperMode === 'device' ? wallpaperBlobUrl : wallpaperMode === 'url' ? wallpaperUrl.trim() : '';
+
+  useEffect(() => {
+    saveWallpaper(wallpaperUrl.trim());
+    if (activeWallpaper) {
+      document.documentElement.style.setProperty('--wallpaper-url', `url("${activeWallpaper.replace(/"/g, '%22')}")`);
       document.body.classList.add('has-wallpaper');
     } else {
       document.documentElement.style.setProperty('--wallpaper-url', 'none');
       document.body.classList.remove('has-wallpaper');
     }
-  }, [wallpaperUrl]);
+  }, [activeWallpaper, wallpaperUrl]);
+
+  const handleUploadWallpaperFile = useCallback(async (blob: Blob) => {
+    await saveWallpaperBlob(blob);
+    const objUrl = URL.createObjectURL(blob);
+    if (blobUrlRef.current) URL.revokeObjectURL(blobUrlRef.current);
+    blobUrlRef.current = objUrl;
+    setWallpaperBlobUrl(objUrl);
+    setWallpaperUrl('');
+    showToast('Đã lưu ảnh nền từ thiết bị.');
+  }, [showToast]);
+
+  const handleChangeWallpaperUrl = useCallback((url: string) => {
+    if (blobUrlRef.current) {
+      URL.revokeObjectURL(blobUrlRef.current);
+      blobUrlRef.current = '';
+    }
+    setWallpaperBlobUrl('');
+    void clearWallpaperBlob();
+    setWallpaperUrl(url);
+    showToast(url ? 'Đã áp ảnh nền từ URL.' : 'Đã bỏ ảnh nền.');
+  }, [showToast]);
+
+  const handleClearWallpaper = useCallback(async () => {
+    if (blobUrlRef.current) {
+      URL.revokeObjectURL(blobUrlRef.current);
+      blobUrlRef.current = '';
+    }
+    setWallpaperBlobUrl('');
+    setWallpaperUrl('');
+    await clearWallpaperBlob();
+    showToast('Đã bỏ ảnh nền.');
+  }, [showToast]);
 
   useEffect(() => {
     document.title = settings.siteTitle || 'Swordash Wiki';
   }, [settings.siteTitle]);
+
+  useEffect(() => {
+    const iconHref = settings.siteIconUrl?.trim() || './favicon.jpg';
+    const links = document.querySelectorAll<HTMLLinkElement>('link[rel="icon"], link[rel="apple-touch-icon"]');
+    links.forEach((lnk) => {
+      lnk.href = iconHref;
+    });
+  }, [settings.siteIconUrl]);
 
   // Hash navigation + Ctrl+K
   useEffect(() => {
@@ -633,6 +705,7 @@ export default function App() {
       <PrimarySidebar
         siteTitle={settings.siteTitle}
         siteSubtitle={settings.siteSubtitle}
+        siteIconUrl={settings.siteIconUrl}
         pages={pages}
         activePageId={route.kind === 'page' ? (activePage?.id ?? '') : (targetParentPage?.id ?? '')}
         isSettingsActive={isSettings}
@@ -647,6 +720,7 @@ export default function App() {
           saveSidebarCollapsed(next);
         }}
         onCloseMobile={() => setMobileOpen(false)}
+        onEditBrand={() => setBrandModalOpen(true)}
         onSelectPage={navigatePage}
         onOpenBulkEditor={() => navigateHash('editor/bulk')}
         onOpenSettings={() => navigateHash('settings')}
@@ -729,13 +803,17 @@ export default function App() {
                 theme={theme}
                 blurOn={blurOn}
                 fontSize={fontSize}
+                wallpaperPreview={activeWallpaper}
+                wallpaperMode={wallpaperMode}
                 wallpaperUrl={wallpaperUrl}
                 settings={settings}
                 session={session}
                 onChangeTheme={setTheme}
                 onChangeBlur={setBlurOn}
                 onChangeFontSize={setFontSize}
-                onChangeWallpaper={setWallpaperUrl}
+                onUploadWallpaperFile={handleUploadWallpaperFile}
+                onChangeWallpaperUrl={handleChangeWallpaperUrl}
+                onClearWallpaper={handleClearWallpaper}
                 onUpdateSiteSettings={handleUpdateSiteSettings}
                 onLogin={handleLogin}
                 onLogout={handleLogout}
@@ -881,6 +959,16 @@ export default function App() {
           nextOrder={pages.length}
           onCancel={() => setPageModal({ open: false, target: null })}
           onSave={handleSavePage}
+        />
+      )}
+
+      {brandModalOpen && (
+        <BrandModal
+          settings={settings}
+          sessionToken={session?.token ?? null}
+          onSave={handleUpdateSiteSettings}
+          onClose={() => setBrandModalOpen(false)}
+          onToast={showToast}
         />
       )}
 
