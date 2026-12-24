@@ -12,17 +12,25 @@ body,
   min-height: 100%;
   font-family: var(--font-sans);
   color: var(--text-primary);
-  background: var(--bg-backdrop);
-  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Optional user wallpaper rendered once on a fixed pseudo-layer for smooth GPU compositing */
-body::before {
+html {
+  background: var(--bg-backdrop);
+  background-attachment: fixed;
+}
+
+body,
+#root {
+  background: transparent;
+}
+
+/* Optional user wallpaper rendered on z-index 0 above html backdrop & below .sw-shell (z-index 1) */
+body.has-wallpaper::before {
   content: '';
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   background-image: var(--wallpaper-url);
   background-size: cover;
   background-position: center;
@@ -34,7 +42,7 @@ body.has-wallpaper::after {
   content: '';
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   background: var(--wallpaper-scrim);
   pointer-events: none;
 }
@@ -58,6 +66,8 @@ button {
 
 /* App Shell */
 .sw-shell {
+  position: relative;
+  z-index: 1;
   display: flex;
   min-height: 100vh;
   width: 100%;
@@ -125,8 +135,8 @@ button {
 .sw-nav-list { display: flex; flex-direction: column; gap: 2px; width: 100%; }
 .sw-nav-group { width: 100%; }
 
-.sw-collapse-btn-desktop { display: flex; }
-.sw-close-btn-mobile { display: none; }
+.sw-nav-item.sw-collapse-btn-desktop { display: flex; }
+.sw-nav-item.sw-close-btn-mobile { display: none; }
 
 .sw-nav-group-btn {
   width: 100%;
@@ -1056,6 +1066,40 @@ button {
   padding: 12px;
 }
 
+.sw-spine-stage-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.sw-spine-ctrl-toggle {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 4;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-card-strong);
+  color: var(--text-secondary);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  opacity: 0.85;
+  transition: opacity 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.sw-spine-ctrl-toggle:hover {
+  opacity: 1;
+  background: var(--surface-tile-hover);
+  color: var(--text-primary);
+}
+
+.sw-spine-ctrl-toggle.is-active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .sw-spine-viewport {
   position: relative;
   width: 100%;
@@ -1216,8 +1260,8 @@ button {
 
 @media (max-width: 1023px) {
   .sw-mobile-menu-btn { display: inline-flex; }
-  .sw-collapse-btn-desktop { display: none; }
-  .sw-close-btn-mobile { display: flex; }
+  .sw-nav-item.sw-collapse-btn-desktop { display: none; }
+  .sw-nav-item.sw-close-btn-mobile { display: flex; }
   .sw-sidebar { transform: translateX(-100%); width: 268px !important; }
   .sw-sidebar.is-mobile-open { transform: translateX(0); }
   .sw-sidebar-backdrop { display: block; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 38; }

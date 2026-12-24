@@ -241,6 +241,7 @@ export interface CharacterModelData {
   defaultAnim: string;
   showDouyin?: boolean;
   showModItems?: boolean;
+  showControlsByDefault?: boolean;
   autoPlay?: boolean;
   stageHeight?: number;
   skinOverrides?: Record<string, SkinOverrideMeta>;

@@ -56,7 +56,6 @@ export function SpineCanvasStage({
   atlasFile,
   textureFile,
   onPanDelta,
-  onWheelZoom,
 }: {
   skinName: string;
   weaponName: string;
@@ -73,7 +72,6 @@ export function SpineCanvasStage({
   atlasFile?: string;
   textureFile?: string;
   onPanDelta: (dx: number, dy: number) => void;
-  onWheelZoom: (delta: number) => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -122,6 +120,17 @@ export function SpineCanvasStage({
         const atlas = new spine.TextureAtlas(assets.atlasText);
         for (const page of atlas.pages) {
           const glTex = new spine.GLTexture(managed, assets.image, false);
+          // Spine 4.1 MeshAttachment.updateRegion() divides offsets/originalSize by texture.getImage().width/height
+          // while TextureAtlas divides u/v by page.width/height (4065x3888 vs 2048x2048).
+          // GLTexture.update() reads private this._image directly, so WebGL upload & restore remain 2048x2048.
+          if (
+            page.width > 0 &&
+            page.height > 0 &&
+            (page.width !== assets.image.width || page.height !== assets.image.height)
+          ) {
+            const logicalDims = { width: page.width, height: page.height } as HTMLImageElement;
+            glTex.getImage = () => logicalDims;
+          }
           glTex.setFilters(spine.TextureFilter.Linear, spine.TextureFilter.Linear);
           glTex.setWraps(spine.TextureWrap.ClampToEdge, spine.TextureWrap.ClampToEdge);
           page.setTexture(glTex);
@@ -277,10 +286,6 @@ export function SpineCanvasStage({
         try { (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId); } catch { /* ignore */ }
       }}
       onPointerCancel={() => { dragRef.current.active = false; }}
-      onWheel={(e) => {
-        e.preventDefault();
-        onWheelZoom(e.deltaY < 0 ? 0.12 : -0.12);
-      }}
     >
       <canvas ref={canvasRef} className="sw-spine-canvas" />
       {status === 'loading' && (

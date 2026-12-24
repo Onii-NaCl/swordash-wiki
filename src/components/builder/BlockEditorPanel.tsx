@@ -676,6 +676,10 @@ function CharacterModelEditor({
           Tự chạy animation khi mở trang
         </label>
         <label className="sw-row">
+          <input type="checkbox" checked={data.showControlsByDefault !== false} onChange={(e) => onChange({ ...data, showControlsByDefault: e.target.checked })} />
+          Mặc định hiện thanh tốc độ &amp; điều khiển (Phát, 0.5×–1.5×, Lật, Zoom)
+        </label>
+        <label className="sw-row">
           <input type="checkbox" checked={data.showModItems !== false} onChange={(e) => onChange({ ...data, showModItems: e.target.checked })} />
           Hiện Skin & Vũ khí [Mod] (Asuna, 1010..1014)
         </label>

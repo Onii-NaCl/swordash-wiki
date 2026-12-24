@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $WikiDir = 'D:\_CNTT\_Project\Swordash\anti\Swordash\wiki_web'
-$PushScript = 'C:\Users\PC\.gemini\antigravity\brain\895477d4-7b88-4efd-8c34-a353d07fa558\scratch\push_wiki_v2_diff.js'
+$PushScript = "$WikiDir\tools\push_wiki_v2_diff.js"
 
 Write-Host '=== [1/5] Extract Spine 4.1 assets + favicon.jpg (read-only) ===' -ForegroundColor Cyan
 python "$WikiDir\tools\extract_spine_web_assets.py"

@@ -155,6 +155,7 @@ export const BLOCK_REGISTRY: BlockMeta[] = [
       defaultAnim: 'idle_outdoor',
       showDouyin: false,
       showModItems: true,
+      showControlsByDefault: true,
       autoPlay: true,
       stageHeight: 460,
       skinOverrides: {},

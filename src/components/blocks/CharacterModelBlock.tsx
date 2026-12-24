@@ -8,6 +8,7 @@ import {
   Play,
   RotateCcw,
   Search,
+  SlidersHorizontal,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
@@ -104,6 +105,32 @@ export default function CharacterModelBlock({
   const [flipX, setFlipX] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const ctrlPrefKey = `sw_wiki_spine_ctrl:${blockId}`;
+  const [controlsOpen, setControlsOpen] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem(ctrlPrefKey);
+      if (saved === '1') return true;
+      if (saved === '0') return false;
+    } catch { /* ignore */ }
+    return data.showControlsByDefault !== false;
+  });
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(ctrlPrefKey);
+      if (saved === null) {
+        setControlsOpen(data.showControlsByDefault !== false);
+      }
+    } catch { /* ignore */ }
+  }, [ctrlPrefKey, data.showControlsByDefault]);
+
+  const toggleControls = () => {
+    setControlsOpen((prev) => {
+      const next = !prev;
+      try { localStorage.setItem(ctrlPrefKey, next ? '1' : '0'); } catch { /* ignore */ }
+      return next;
+    });
+  };
 
   const [panelTab, setPanelTab] = useState<'skin' | 'weapon'>('skin');
   const [originFilter, setOriginFilter] = useState<'all' | 'stock' | 'mod'>('all');
@@ -240,24 +267,34 @@ export default function CharacterModelBlock({
     <div className={`sw-wardrobe-layout ${isCompact ? 'is-compact' : ''}`}>
       {/* Left: Animated Spine 4.1 Stage + Quick Switchers */}
       <div className="sw-spine-stage-card">
-        <SpineCanvasStage
-          skinName={curSkinMeta?.id ?? selectedSkin}
-          weaponName={selectedWeapon}
-          animName={selectedAnim}
-          playing={playing}
-          speed={speed}
-          flipX={flipX}
-          zoom={zoom}
-          panX={pan.x}
-          panY={pan.y}
-          height={isCompact ? Math.min(stageHeight, 380) : stageHeight}
-          pma={manifest?.pma ?? false}
-          skelFile={manifest?.skelFile}
-          atlasFile={manifest?.atlasFile}
-          textureFile={manifest?.textureFile}
-          onPanDelta={(dx, dy) => setPan((prev) => ({ x: prev.x + dx, y: prev.y + dy }))}
-          onWheelZoom={(d) => setZoom((z) => Math.min(2.6, Math.max(0.45, Number((z + d).toFixed(2)))))}
-        />
+        <div className="sw-spine-stage-wrap">
+          <SpineCanvasStage
+            skinName={curSkinMeta?.id ?? selectedSkin}
+            weaponName={selectedWeapon}
+            animName={selectedAnim}
+            playing={playing}
+            speed={speed}
+            flipX={flipX}
+            zoom={zoom}
+            panX={pan.x}
+            panY={pan.y}
+            height={isCompact ? Math.min(stageHeight, 380) : stageHeight}
+            pma={manifest?.pma ?? false}
+            skelFile={manifest?.skelFile}
+            atlasFile={manifest?.atlasFile}
+            textureFile={manifest?.textureFile}
+            onPanDelta={(dx, dy) => setPan((prev) => ({ x: prev.x + dx, y: prev.y + dy }))}
+          />
+          <button
+            type="button"
+            className={`sw-spine-ctrl-toggle ${controlsOpen ? 'is-active' : ''}`}
+            onClick={toggleControls}
+            title={controlsOpen ? 'Ẩn thanh tốc độ & điều khiển' : 'Hiện thanh tốc độ & điều khiển'}
+            aria-label={controlsOpen ? 'Ẩn thanh tốc độ và điều khiển' : 'Hiện thanh tốc độ và điều khiển'}
+          >
+            <SlidersHorizontal size={14} />
+          </button>
+        </div>
 
         {/* Quick Skin & Weapon Arrow Switchers */}
         <div className="sw-spine-quickbar">
@@ -292,34 +329,36 @@ export default function CharacterModelBlock({
           </div>
         </div>
 
-        {/* Playback & Camera Controls */}
-        <div className="sw-spine-controls">
-          <div className="sw-row" style={{ gap: 5 }}>
-            <button type="button" className="sw-btn sw-btn-sm" onClick={() => setPlaying((v) => !v)}>
-              {playing ? <Pause size={13} /> : <Play size={13} />} {playing ? 'Tạm dừng' : 'Phát'}
-            </button>
-            {[0.5, 1, 1.5].map((sp) => (
-              <button key={sp} type="button" className={`sw-chip ${speed === sp ? 'is-active' : ''}`} onClick={() => setSpeed(sp)}>
-                {sp}×
+        {/* Playback & Camera Controls (toggleable by viewer + admin default) */}
+        {controlsOpen && (
+          <div className="sw-spine-controls">
+            <div className="sw-row" style={{ gap: 5 }}>
+              <button type="button" className="sw-btn sw-btn-sm" onClick={() => setPlaying((v) => !v)}>
+                {playing ? <Pause size={13} /> : <Play size={13} />} {playing ? 'Tạm dừng' : 'Phát'}
               </button>
-            ))}
+              {[0.5, 1, 1.5].map((sp) => (
+                <button key={sp} type="button" className={`sw-chip ${speed === sp ? 'is-active' : ''}`} onClick={() => setSpeed(sp)}>
+                  {sp}×
+                </button>
+              ))}
+            </div>
+            <div className="sw-row" style={{ gap: 4 }}>
+              <button type="button" className="sw-btn sw-btn-icon sw-btn-sm" title="Lật trái/phải" onClick={() => setFlipX((v) => !v)}>
+                <FlipHorizontal2 size={14} />
+              </button>
+              <button type="button" className="sw-btn sw-btn-icon sw-btn-sm" title="Thu nhỏ" onClick={() => setZoom((z) => Math.max(0.45, Number((z - 0.15).toFixed(2))))}>
+                <ZoomOut size={14} />
+              </button>
+              <span className="sw-muted sw-mono" style={{ minWidth: 38, textAlign: 'center', fontSize: 11.5 }}>{Math.round(zoom * 100)}%</span>
+              <button type="button" className="sw-btn sw-btn-icon sw-btn-sm" title="Phóng to" onClick={() => setZoom((z) => Math.min(2.6, Number((z + 0.15).toFixed(2))))}>
+                <ZoomIn size={14} />
+              </button>
+              <button type="button" className="sw-btn sw-btn-icon sw-btn-sm" title="Đặt lại góc nhìn" onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); setFlipX(false); }}>
+                <RotateCcw size={13} />
+              </button>
+            </div>
           </div>
-          <div className="sw-row" style={{ gap: 4 }}>
-            <button type="button" className="sw-btn sw-btn-icon sw-btn-sm" title="Lật trái/phải" onClick={() => setFlipX((v) => !v)}>
-              <FlipHorizontal2 size={14} />
-            </button>
-            <button type="button" className="sw-btn sw-btn-icon sw-btn-sm" title="Thu nhỏ" onClick={() => setZoom((z) => Math.max(0.45, Number((z - 0.15).toFixed(2))))}>
-              <ZoomOut size={14} />
-            </button>
-            <span className="sw-muted sw-mono" style={{ minWidth: 38, textAlign: 'center', fontSize: 11.5 }}>{Math.round(zoom * 100)}%</span>
-            <button type="button" className="sw-btn sw-btn-icon sw-btn-sm" title="Phóng to" onClick={() => setZoom((z) => Math.min(2.6, Number((z + 0.15).toFixed(2))))}>
-              <ZoomIn size={14} />
-            </button>
-            <button type="button" className="sw-btn sw-btn-icon sw-btn-sm" title="Đặt lại góc nhìn" onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); setFlipX(false); }}>
-              <RotateCcw size={13} />
-            </button>
-          </div>
-        </div>
+        )}
 
         {/* Active Skin/Weapon Details */}
         {(curSkinMeta?.note || curSkinMeta?.source || curWeaponMeta?.source) && (
