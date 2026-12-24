@@ -548,6 +548,72 @@ export default function App() {
     }
   };
 
+  const handleMoveCard = async (
+    srcBlockId: string,
+    itemId: string,
+    dstBlockId: string,
+    targetItemId: string | null,
+  ) => {
+    if (!session) return;
+    const srcBlock = blocks.find((b) => b.id === srcBlockId);
+    const dstBlock = blocks.find((b) => b.id === dstBlockId);
+    if (!srcBlock || !dstBlock || srcBlock.type !== 'card-grid' || dstBlock.type !== 'card-grid') return;
+
+    const srcData = srcBlock.data as unknown as CardGridData;
+    const srcItems = srcData.items ?? [];
+    const oldIdx = srcItems.findIndex((it) => it.id === itemId);
+    if (oldIdx < 0) return;
+
+    // Reorder within the same block
+    if (srcBlockId === dstBlockId) {
+      const newIdx = targetItemId ? srcItems.findIndex((it) => it.id === targetItemId) : srcItems.length - 1;
+      if (newIdx < 0 || newIdx === oldIdx) return;
+      const nextItems = [...srcItems];
+      const [moved] = nextItems.splice(oldIdx, 1);
+      nextItems.splice(newIdx, 0, moved);
+      await saveBlockDataOptimistic(srcBlock, { ...srcData, items: nextItems });
+      return;
+    }
+
+    // Move across different card-grid blocks on the page
+    const movedItem = srcItems[oldIdx];
+    const nextSrcItems = srcItems.filter((it) => it.id !== itemId);
+    const dstData = dstBlock.data as unknown as CardGridData;
+    const dstItems = (dstData.items ?? []).filter((it) => it.id !== itemId);
+    const insertIdx = targetItemId ? dstItems.findIndex((it) => it.id === targetItemId) : -1;
+    const nextDstItems =
+      insertIdx >= 0
+        ? [...dstItems.slice(0, insertIdx), movedItem, ...dstItems.slice(insertIdx)]
+        : [...dstItems, movedItem];
+
+    markLocalMutate();
+    const now = new Date().toISOString();
+    const updatedSrc: WikiBlock = {
+      ...srcBlock,
+      data: { ...srcData, items: nextSrcItems } as unknown as Record<string, unknown>,
+      updatedAt: now,
+      updatedBy: session.actor.label,
+    };
+    const updatedDst: WikiBlock = {
+      ...dstBlock,
+      data: { ...dstData, items: nextDstItems } as unknown as Record<string, unknown>,
+      updatedAt: now,
+      updatedBy: session.actor.label,
+    };
+    const prevBlocks = blocks;
+    setBlocks((prev) =>
+      prev.map((b) => (b.id === updatedSrc.id ? updatedSrc : b.id === updatedDst.id ? updatedDst : b)),
+    );
+    try {
+      await upsertBlock(session.token, updatedDst);
+      await upsertBlock(session.token, updatedSrc);
+      showToast(`Đã chuyển "${movedItem.title}" sang "${dstBlock.title || 'Lưới thẻ'}".`);
+    } catch (e) {
+      setBlocks(prevBlocks);
+      guardErr(e);
+    }
+  };
+
   // Single-item / Schema / Bulk helpers (optimistic + 1 single block.upsert)
   const saveBlockDataOptimistic = async (block: WikiBlock, nextData: CardGridData, successMsg?: string) => {
     if (!session) return;
@@ -918,6 +984,7 @@ export default function App() {
                 onDuplicateBlock={(b) => void handleDuplicateBlock(b)}
                 onDeleteBlock={(b) => void handleDeleteBlock(b)}
                 onReorderBlocks={(ord) => void handleReorderBlocks(ord)}
+                onMoveCard={(srcId, itId, dstId, tgtId) => void handleMoveCard(srcId, itId, dstId, tgtId)}
               />
             </>
           ) : (

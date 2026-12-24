@@ -1,4 +1,7 @@
 import { lazy, memo, Suspense, useMemo, useState } from 'react';
+import { useDroppable } from '@dnd-kit/core';
+import { SortableContext, rectSortingStrategy, useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {
@@ -214,6 +217,29 @@ function FilterBarView({ data, filter }: { data: FilterBarData; filter: PageFilt
   );
 }
 
+export function CardDragPreview({ item, tileSize }: { item: CardGridItem; tileSize?: CardGridData['tileSize'] }) {
+  const sz = tileSize ?? 'icon';
+  return (
+    <div className={`sw-item-tile sw-item-tile-overlay size-${sz}`}>
+      {item.badge && (
+        <span className={`sw-badge sw-tile-badge sw-badge-${item.badgeTone ?? 'gold'}`}>
+          {item.badge}
+        </span>
+      )}
+      <div className="sw-tile-art">
+        {item.imageUrl ? (
+          <img src={item.imageUrl} alt={item.title} className="sw-tile-thumb" draggable={false} />
+        ) : (
+          <div className="sw-tile-thumb">
+            <WikiIcon name={item.icon || 'star'} size={sz === 'icon' ? 28 : 24} />
+          </div>
+        )}
+      </div>
+      {sz !== 'icon' && <div className="sw-tile-name">{item.title}</div>}
+    </div>
+  );
+}
+
 const CardTile = memo(function CardTile({
   item,
   tileSize,
@@ -262,7 +288,7 @@ const CardTile = memo(function CardTile({
       )}
       <div className="sw-tile-art">
         {item.imageUrl ? (
-          <img src={item.imageUrl} alt={item.title} className="sw-tile-thumb" loading="lazy" />
+          <img src={item.imageUrl} alt={item.title} className="sw-tile-thumb" loading="lazy" draggable={false} />
         ) : (
           <div className="sw-tile-thumb">
             <WikiIcon name={item.icon || 'star'} size={tileSize === 'icon' ? 28 : 24} />
@@ -289,6 +315,161 @@ const CardTile = memo(function CardTile({
     </div>
   );
 });
+
+function SortableCardTile({
+  dragId,
+  item,
+  tileSize,
+  showLabel,
+  dimUnchecked,
+  done,
+  selected,
+  onOpen,
+  onToggle,
+  onHover,
+}: {
+  dragId: string;
+  item: CardGridItem;
+  tileSize: CardGridData['tileSize'];
+  showLabel: boolean;
+  dimUnchecked: boolean;
+  done: boolean;
+  selected: boolean;
+  onOpen: () => void;
+  onToggle: () => void;
+  onHover: (info: { title: string; x: number; y: number } | null) => void;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: dragId });
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
+  const showText = showLabel && tileSize !== 'icon';
+  const showIconHoverTip = tileSize === 'icon' || !showLabel;
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`sw-item-tile is-draggable ${isDragging ? 'is-dragging' : ''} ${done ? 'is-tracked' : ''} ${dimUnchecked ? 'is-dimmed' : ''} ${selected ? 'is-selected' : ''}`}
+      onClick={onOpen}
+      onKeyDown={(e) => e.key === 'Enter' && onOpen()}
+      onMouseEnter={
+        showIconHoverTip && !isDragging
+          ? (e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              onHover({ title: item.title, x: r.left + r.width / 2, y: r.bottom + 6 });
+            }
+          : undefined
+      }
+      onMouseLeave={showIconHoverTip ? () => onHover(null) : undefined}
+      {...attributes}
+      {...listeners}
+    >
+      {item.badge && (
+        <span className={`sw-badge sw-tile-badge sw-badge-${item.badgeTone ?? 'gold'}`}>
+          {item.badge}
+        </span>
+      )}
+      <div className="sw-tile-art">
+        {item.imageUrl ? (
+          <img src={item.imageUrl} alt={item.title} className="sw-tile-thumb" loading="lazy" draggable={false} />
+        ) : (
+          <div className="sw-tile-thumb">
+            <WikiIcon name={item.icon || 'star'} size={tileSize === 'icon' ? 28 : 24} />
+          </div>
+        )}
+      </div>
+      {showText && <div className="sw-tile-name">{item.title}</div>}
+      {tileSize === 'wide' && showLabel && item.subtitle && (
+        <div className="sw-muted" style={{ textAlign: 'center', fontSize: 11.5 }}>{item.subtitle}</div>
+      )}
+      {item.trackable !== false && (
+        <button
+          type="button"
+          className={`sw-tile-check ${done ? 'is-done' : ''}`}
+          title={done ? 'Bỏ đánh dấu' : 'Đánh dấu đã có / xong'}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggle();
+          }}
+        >
+          <Check size={11} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+function DroppableEditableGrid({
+  block,
+  filtered,
+  tileSize,
+  showLabel,
+  dimUnchecked,
+  progress,
+  selectedCardId,
+  onSelectCard,
+  onToggleProgress,
+  onAddItem,
+  onHover,
+}: {
+  block: WikiBlock;
+  filtered: CardGridItem[];
+  tileSize: CardGridData['tileSize'];
+  showLabel: boolean;
+  dimUnchecked: boolean;
+  progress: ProgressMap;
+  selectedCardId: string | null;
+  onSelectCard: (block: WikiBlock, item: CardGridItem) => void;
+  onToggleProgress: (key: string) => void;
+  onAddItem?: (blockId: string) => void;
+  onHover: (info: { title: string; x: number; y: number } | null) => void;
+}) {
+  const { setNodeRef, isOver, active } = useDroppable({ id: `drop-block:${block.id}` });
+  const isCardDrag = Boolean(active && String(active.id).startsWith('card:'));
+  const dragIds = useMemo(() => filtered.map((it) => `card:${block.id}::${it.id}`), [filtered, block.id]);
+
+  return (
+    <SortableContext items={dragIds} strategy={rectSortingStrategy}>
+      <div
+        ref={setNodeRef}
+        className={`sw-item-grid size-${tileSize} ${isOver && isCardDrag ? 'is-drop-over' : ''}`}
+      >
+        {filtered.map((it) => {
+          const pKey = `card:${block.id}:${it.id}`;
+          return (
+            <SortableCardTile
+              key={it.id}
+              dragId={`card:${block.id}::${it.id}`}
+              item={it}
+              tileSize={tileSize}
+              showLabel={showLabel}
+              dimUnchecked={dimUnchecked}
+              done={Boolean(progress[pKey])}
+              selected={selectedCardId === it.id}
+              onOpen={() => onSelectCard(block, it)}
+              onToggle={() => onToggleProgress(pKey)}
+              onHover={onHover}
+            />
+          );
+        })}
+        {onAddItem && (
+          <button
+            type="button"
+            className="sw-item-tile sw-item-tile-add"
+            title="Thêm vật phẩm mới (mở trang nhập liệu riêng)"
+            onClick={() => onAddItem(block.id)}
+          >
+            <Plus size={20} />
+            {tileSize !== 'icon' && <span className="sw-tile-name">Thêm mới</span>}
+          </button>
+        )}
+      </div>
+    </SortableContext>
+  );
+}
 
 function CardGridView({
   block,
@@ -351,6 +532,20 @@ function CardGridView({
       )}
       {filtered.length === 0 && !editMode ? (
         <div className="sw-empty">Không có vật phẩm khớp bộ lọc hiện tại.</div>
+      ) : editMode ? (
+        <DroppableEditableGrid
+          block={block}
+          filtered={filtered}
+          tileSize={tileSize}
+          showLabel={showLabel}
+          dimUnchecked={dimUnchecked}
+          progress={progress}
+          selectedCardId={selectedCardId}
+          onSelectCard={onSelectCard}
+          onToggleProgress={onToggleProgress}
+          onAddItem={onAddItem}
+          onHover={setTooltip}
+        />
       ) : (
         <div className={`sw-item-grid size-${tileSize}`}>
           {filtered.map((it) => {
@@ -370,17 +565,6 @@ function CardGridView({
               />
             );
           })}
-          {editMode && onAddItem && (
-            <button
-              type="button"
-              className="sw-item-tile sw-item-tile-add"
-              title="Thêm vật phẩm mới (mở trang nhập liệu riêng)"
-              onClick={() => onAddItem(block.id)}
-            >
-              <Plus size={20} />
-              {tileSize !== 'icon' && <span className="sw-tile-name">Thêm mới</span>}
-            </button>
-          )}
         </div>
       )}
 
