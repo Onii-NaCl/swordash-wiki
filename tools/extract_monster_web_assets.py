@@ -129,7 +129,12 @@ def extract_one_monster(mid: str, ab_name: str, name_vi: str, tier: str, tier_la
 
     assert sk_raw and at_txt and tex_meta, f"Incomplete Spine bundle in {ab_name}"
     _, tw, th, fmt, rgba = tex_meta
-    is_pma = detect_pma(rgba)
+    # Avoid false-positive PMA when fully transparent background pixels carry white/non-zero RGB
+    has_dirty_zero_alpha = any(
+        rgba[i + 3] == 0 and (rgba[i] > 8 or rgba[i + 1] > 8 or rgba[i + 2] > 8)
+        for i in range(0, len(rgba), 4 * 256)
+    )
+    is_pma = False if has_dirty_zero_alpha else detect_pma(rgba)
 
     skel_file = f"{mid}.skel"
     atlas_file = f"{mid}.atlas"

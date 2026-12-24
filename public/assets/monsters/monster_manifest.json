@@ -1149,7 +1149,7 @@
         2048,
         1024
       ],
-      "pma": true,
+      "pma": false,
       "spineVersion": "4.1.24",
       "skins": [],
       "animations": [

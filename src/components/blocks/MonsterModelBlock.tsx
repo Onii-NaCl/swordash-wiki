@@ -199,6 +199,13 @@ export default function MonsterModelBlock({
   const stageH = data.stageHeight ?? 420;
   const onlyModel = Boolean(data.onlyModel);
 
+  const cycleForm = (dir: -1 | 1) => {
+    if (availableForms.length <= 1) return;
+    const idx = availableForms.findIndex((f) => f.id === activeSpineSkin);
+    const next = (idx + dir + availableForms.length) % availableForms.length;
+    setSelectedForm(availableForms[next].id);
+  };
+
   if (manifestErr) {
     return <div className="sw-empty">Lỗi nạp danh sách quái: {manifestErr}</div>;
   }
@@ -207,13 +214,41 @@ export default function MonsterModelBlock({
     return <div className="sw-empty">Đang nạp danh sách quái...</div>;
   }
 
+  const displayName = monsterOv.displayName?.trim() || monster.name;
+  const displaySource = curFormMeta?.source || monsterOv.source?.trim() || '';
+  const displayNote = curFormMeta?.note || monsterOv.note?.trim() || '';
+
+  const infoCard = (
+    <div className="sw-monster-subcard">
+      <div className="sw-row" style={{ gap: 8, marginBottom: (displaySource || displayNote || (monster.stats && Object.keys(monster.stats).length > 0)) ? 4 : 0 }}>
+        <strong style={{ fontSize: 14.5 }}>{displayName}</strong>
+        <span className={`sw-badge ${TIER_BADGE[monster.tier]}`}>{monster.tierLabel}</span>
+        {curFormMeta && <span className="sw-badge sw-badge-neutral">{curFormMeta.label}</span>}
+      </div>
+      {displaySource && (
+        <div className="sw-muted" style={{ marginBottom: 4 }}>Xuất hiện: {displaySource}</div>
+      )}
+      {displayNote && (
+        <div style={{ fontSize: 13, marginBottom: 6 }}>{displayNote}</div>
+      )}
+      {monster.stats && Object.keys(monster.stats).length > 0 && (
+        <div className="sw-row" style={{ gap: 10, fontSize: 12 }}>
+          {monster.stats.walkSpeed && <span className="sw-muted">Tốc đi: <strong>{monster.stats.walkSpeed}</strong></span>}
+          {monster.stats.runSpeed && <span className="sw-muted">Tốc chạy: <strong>{monster.stats.runSpeed}</strong></span>}
+          {monster.stats.scale && <span className="sw-muted">Tỉ lệ: <strong>{monster.stats.scale}×</strong></span>}
+          {monster.stats.configVariants && <span className="sw-muted">Biến thể dữ liệu: <strong>{monster.stats.configVariants}</strong></span>}
+        </div>
+      )}
+    </div>
+  );
+
   if (onlyModel) {
     return (
-      <div className="sw-wardrobe-layout is-only-model">
+      <div className="sw-monster-stage-layout">
         <div className="sw-spine-stage-wrap">
           <SpineCanvasStage
             basePath="./assets/monsters/spine/"
-            skinName={data.defaultForm || activeSpineSkin}
+            skinName={activeSpineSkin}
             weaponName="none"
             animName={data.defaultAnim || selectedAnim}
             playing={playing}
@@ -233,17 +268,102 @@ export default function MonsterModelBlock({
             onPanDelta={(dx, dy) => setPan((prev) => ({ x: prev.x + dx, y: prev.y + dy }))}
           />
         </div>
+        {availableForms.length > 1 && (
+          <div className="sw-spine-quickbar" style={{ gridTemplateColumns: '1fr' }}>
+            <div className="sw-spine-switcher">
+              <button
+                type="button"
+                className="sw-btn sw-btn-icon sw-btn-sm"
+                onClick={() => cycleForm(-1)}
+                title="Dạng trước"
+              >
+                &lt;
+              </button>
+              <div className="sw-spine-switcher-meta">
+                <div className="sw-spine-switcher-label">Dạng biến thể</div>
+                <div className="sw-spine-switcher-val">{curFormMeta?.label || activeSpineSkin}</div>
+              </div>
+              <button
+                type="button"
+                className="sw-btn sw-btn-icon sw-btn-sm"
+                onClick={() => cycleForm(1)}
+                title="Dạng tiếp"
+              >
+                &gt;
+              </button>
+            </div>
+          </div>
+        )}
+        {infoCard}
       </div>
     );
   }
 
-  const displayName = monsterOv.displayName?.trim() || monster.name;
-  const displaySource = curFormMeta?.source || monsterOv.source?.trim() || '';
-  const displayNote = curFormMeta?.note || monsterOv.note?.trim() || '';
-
   return (
-    <div className="sw-monster-stage-layout">
-      {/* 1. Spine 4.1 Stage */}
+    <div className="sw-monster-split-layout">
+      {/* Left column: Forms + Info + Animations */}
+      <div className="sw-monster-left-col">
+        {availableForms.length > 1 && (
+          <div className="sw-monster-subcard">
+            <div className="sw-label" style={{ marginBottom: 6 }}>Dạng biến thể ({availableForms.length})</div>
+            <div className="sw-row" style={{ gap: 6 }}>
+              {availableForms.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  className={`sw-chip ${activeSpineSkin === f.id ? 'is-active' : ''}`}
+                  onClick={() => setSelectedForm(f.id)}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {infoCard}
+
+        {availableAnims.length > 0 && (
+          <div className="sw-monster-subcard">
+            <div className="sw-label" style={{ marginBottom: 6 }}>Hành động / Animation ({availableAnims.length})</div>
+            {presentGroups.length > 1 && (
+              <div className="sw-row" style={{ gap: 5, marginBottom: 8 }}>
+                {presentGroups.map((g) => (
+                  <button
+                    key={g.id}
+                    type="button"
+                    className={`sw-chip ${animGroup === g.id ? 'is-active' : ''}`}
+                    style={{ fontSize: 11.5, padding: '3px 9px' }}
+                    onClick={() => setAnimGroup(g.id)}
+                  >
+                    {g.label}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="sw-row" style={{ gap: 5, maxHeight: 160, overflowY: 'auto' }}>
+              {groupAnims.map((a) => (
+                <button
+                  key={a.name}
+                  type="button"
+                  className={`sw-btn sw-btn-sm ${selectedAnim === a.name ? 'sw-btn-olive' : ''}`}
+                  style={{ fontSize: 11.5, padding: '4px 8px' }}
+                  title={a.note ? `${a.name}: ${a.note}` : a.name}
+                  onClick={() => {
+                    setSelectedAnim(a.name);
+                    setAnimNonce((n) => n + 1);
+                    setPlaying(true);
+                  }}
+                >
+                  {a.displayName}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Right column: Spine 4.1 Stage */}
       <div className="sw-spine-stage-card">
         <div className="sw-spine-stage-wrap">
           <SpineCanvasStage
@@ -281,7 +401,6 @@ export default function MonsterModelBlock({
           </div>
         </div>
 
-        {/* Playback Controls */}
         {controlsOpen && (
           <div className="sw-spine-controls">
             <div className="sw-row" style={{ gap: 5 }}>
@@ -327,88 +446,6 @@ export default function MonsterModelBlock({
           </div>
         )}
       </div>
-
-      {/* 2. Forms (Skin Variants) Selector */}
-      {availableForms.length > 1 && (
-        <div className="sw-monster-subcard">
-          <div className="sw-label" style={{ marginBottom: 6 }}>Dạng biến thể ({availableForms.length})</div>
-          <div className="sw-row" style={{ gap: 6 }}>
-            {availableForms.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                className={`sw-chip ${activeSpineSkin === f.id ? 'is-active' : ''}`}
-                onClick={() => setSelectedForm(f.id)}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* 3. Monster Info Box */}
-      <div className="sw-monster-subcard">
-        <div className="sw-row" style={{ gap: 8, marginBottom: 4 }}>
-          <strong style={{ fontSize: 14.5 }}>{displayName}</strong>
-          <span className={`sw-badge ${TIER_BADGE[monster.tier]}`}>{monster.tierLabel}</span>
-          {curFormMeta && <span className="sw-badge sw-badge-neutral">{curFormMeta.label}</span>}
-        </div>
-        {displaySource && (
-          <div className="sw-muted" style={{ marginBottom: 4 }}>Xuất hiện: {displaySource}</div>
-        )}
-        {displayNote && (
-          <div style={{ fontSize: 13, marginBottom: 6 }}>{displayNote}</div>
-        )}
-        {monster.stats && Object.keys(monster.stats).length > 0 && (
-          <div className="sw-row" style={{ gap: 10, fontSize: 12 }}>
-            {monster.stats.walkSpeed && <span className="sw-muted">Tốc đi: <strong>{monster.stats.walkSpeed}</strong></span>}
-            {monster.stats.runSpeed && <span className="sw-muted">Tốc chạy: <strong>{monster.stats.runSpeed}</strong></span>}
-            {monster.stats.scale && <span className="sw-muted">Tỉ lệ: <strong>{monster.stats.scale}×</strong></span>}
-            {monster.stats.configVariants && <span className="sw-muted">Biến thể dữ liệu: <strong>{monster.stats.configVariants}</strong></span>}
-          </div>
-        )}
-      </div>
-
-      {/* 4. Animations */}
-      {availableAnims.length > 0 && (
-        <div className="sw-monster-subcard">
-          <div className="sw-label" style={{ marginBottom: 6 }}>Hành động / Animation ({availableAnims.length})</div>
-          {presentGroups.length > 1 && (
-            <div className="sw-row" style={{ gap: 5, marginBottom: 8 }}>
-              {presentGroups.map((g) => (
-                <button
-                  key={g.id}
-                  type="button"
-                  className={`sw-chip ${animGroup === g.id ? 'is-active' : ''}`}
-                  style={{ fontSize: 11.5, padding: '3px 9px' }}
-                  onClick={() => setAnimGroup(g.id)}
-                >
-                  {g.label}
-                </button>
-              ))}
-            </div>
-          )}
-          <div className="sw-row" style={{ gap: 5, maxHeight: 130, overflowY: 'auto' }}>
-            {groupAnims.map((a) => (
-              <button
-                key={a.name}
-                type="button"
-                className={`sw-btn sw-btn-sm ${selectedAnim === a.name ? 'sw-btn-olive' : ''}`}
-                style={{ fontSize: 11.5, padding: '4px 8px' }}
-                title={a.note ? `${a.name}: ${a.note}` : a.name}
-                onClick={() => {
-                  setSelectedAnim(a.name);
-                  setAnimNonce((n) => n + 1);
-                  setPlaying(true);
-                }}
-              >
-                {a.displayName}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
