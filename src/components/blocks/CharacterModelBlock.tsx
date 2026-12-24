@@ -18,6 +18,8 @@ import { SpineCanvasStage } from './SpineCanvasStage';
 
 export interface ManifestSkin {
   id: string;
+  bundle?: string;
+  spineSkin?: string;
   skinId?: string;
   name: string;
   enName?: string;
@@ -27,6 +29,16 @@ export interface ManifestSkin {
   note?: string;
   isMod?: boolean;
   isDouyin?: boolean;
+}
+
+export interface ManifestBundleInfo {
+  skelFile: string;
+  atlasFile: string;
+  textureFile: string;
+  textureSize: [number, number];
+  pma: boolean;
+  slotCount?: number;
+  spineVersion?: string;
 }
 
 export interface ManifestWeapon {
@@ -51,6 +63,7 @@ export interface Hero01Manifest {
   textureSize: [number, number];
   pma: boolean;
   slotCount: number;
+  bundles?: Record<string, ManifestBundleInfo>;
   bodySkins: ManifestSkin[];
   weaponSkins: ManifestWeapon[];
   animations: ManifestAnim[];
@@ -225,6 +238,9 @@ export default function CharacterModelBlock({
   }, [visibleWeapons, originFilter, search]);
 
   const curSkinMeta = visibleSkins.find((s) => s.id === selectedSkin) ?? visibleSkins[0];
+  const curBundleKey = curSkinMeta?.bundle || 'hero01';
+  const curBundle = manifest?.bundles?.[curBundleKey];
+  const curSpineSkinName = curSkinMeta?.spineSkin || curSkinMeta?.id || selectedSkin;
   const curWeaponMeta = selectedWeapon === 'none'
     ? null
     : visibleWeapons.find((w) => w.id === selectedWeapon);
@@ -269,7 +285,7 @@ export default function CharacterModelBlock({
       <div className="sw-spine-stage-card">
         <div className="sw-spine-stage-wrap">
           <SpineCanvasStage
-            skinName={curSkinMeta?.id ?? selectedSkin}
+            skinName={curSpineSkinName}
             weaponName={selectedWeapon}
             animName={selectedAnim}
             playing={playing}
@@ -279,10 +295,10 @@ export default function CharacterModelBlock({
             panX={pan.x}
             panY={pan.y}
             height={isCompact ? Math.min(stageHeight, 380) : stageHeight}
-            pma={manifest?.pma ?? false}
-            skelFile={manifest?.skelFile}
-            atlasFile={manifest?.atlasFile}
-            textureFile={manifest?.textureFile}
+            pma={curBundle?.pma ?? manifest?.pma ?? false}
+            skelFile={curBundle?.skelFile ?? manifest?.skelFile}
+            atlasFile={curBundle?.atlasFile ?? manifest?.atlasFile}
+            textureFile={curBundle?.textureFile ?? manifest?.textureFile}
             onPanDelta={(dx, dy) => setPan((prev) => ({ x: prev.x + dx, y: prev.y + dy }))}
           />
           <button

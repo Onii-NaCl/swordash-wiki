@@ -9,9 +9,49 @@
   ],
   "pma": false,
   "slotCount": 50,
+  "bundles": {
+    "hero01": {
+      "skelFile": "unit_hr.skel",
+      "atlasFile": "unit_hr.atlas",
+      "textureFile": "unit_hr.png",
+      "textureSize": [
+        2048,
+        2048
+      ],
+      "pma": false,
+      "slotCount": 50,
+      "spineVersion": "4.1.24"
+    },
+    "hero01_1": {
+      "skelFile": "unit_hr_1.skel",
+      "atlasFile": "unit_hr_1.atlas",
+      "textureFile": "unit_hr_1.png",
+      "textureSize": [
+        2048,
+        2048
+      ],
+      "pma": false,
+      "slotCount": 49,
+      "spineVersion": "4.1.24"
+    },
+    "hero02": {
+      "skelFile": "unit_hr2.skel",
+      "atlasFile": "unit_hr2.atlas",
+      "textureFile": "unit_hr2.png",
+      "textureSize": [
+        4096,
+        2048
+      ],
+      "pma": false,
+      "slotCount": 53,
+      "spineVersion": "4.1.24"
+    }
+  },
   "bodySkins": [
     {
       "id": "a1",
+      "bundle": "hero01",
+      "spineSkin": "a1",
       "skinId": "skin_1",
       "name": "A1",
       "enName": "a1",
@@ -23,6 +63,8 @@
     },
     {
       "id": "a2",
+      "bundle": "hero01",
+      "spineSkin": "a2",
       "skinId": "skin_3",
       "name": "Xấu hổ",
       "enName": "Shy",
@@ -34,6 +76,8 @@
     },
     {
       "id": "a3",
+      "bundle": "hero01",
+      "spineSkin": "a3",
       "skinId": "skin_2",
       "name": "Màu xanh da trời",
       "enName": "Blue",
@@ -45,6 +89,8 @@
     },
     {
       "id": "a4",
+      "bundle": "hero01",
+      "spineSkin": "a4",
       "skinId": "skin_14",
       "name": "Tóc dài",
       "enName": "Tress",
@@ -56,28 +102,34 @@
     },
     {
       "id": "a5",
+      "bundle": "hero01",
+      "spineSkin": "a5",
       "skinId": "skin_17",
       "name": "A5",
       "enName": "a5",
       "series": "sailor",
       "seriesLabel": "Thủy thủ (Sailor)",
-      "source": "achievement|ACHIEVEMENT:STAR_THREE_X:6",
+      "source": "achievement|ACHIEVEMENT:STAR_THREE_X:14",
       "isMod": false,
       "isDouyin": false
     },
     {
       "id": "a6",
+      "bundle": "hero01",
+      "spineSkin": "a6",
       "skinId": "skin_25",
       "name": "Thân thiện",
       "enName": "Friendly",
       "series": "sailor",
       "seriesLabel": "Thủy thủ (Sailor)",
-      "source": "battle_pass_s2|COMMON:hero_level:1",
+      "source": "wish_prize_wheel",
       "isMod": false,
       "isDouyin": false
     },
     {
       "id": "b1",
+      "bundle": "hero01",
+      "spineSkin": "b1",
       "skinId": "skin_4",
       "name": "B1",
       "enName": "b1",
@@ -89,6 +141,8 @@
     },
     {
       "id": "b1_douyin",
+      "bundle": "hero01",
+      "spineSkin": "b1_douyin",
       "skinId": "skin_4",
       "name": "B1 (Douyin)",
       "enName": "b1",
@@ -100,6 +154,8 @@
     },
     {
       "id": "b2",
+      "bundle": "hero01",
+      "spineSkin": "b2",
       "skinId": "skin_5",
       "name": "Bóng tối",
       "enName": "Dark",
@@ -111,6 +167,8 @@
     },
     {
       "id": "b2_douyin",
+      "bundle": "hero01",
+      "spineSkin": "b2_douyin",
       "skinId": "skin_5",
       "name": "Bóng tối (Douyin)",
       "enName": "Dark",
@@ -122,6 +180,8 @@
     },
     {
       "id": "b3",
+      "bundle": "hero01",
+      "spineSkin": "b3",
       "skinId": "skin_19",
       "name": "mèo con",
       "enName": "Kitty",
@@ -133,6 +193,8 @@
     },
     {
       "id": "b3_douyin",
+      "bundle": "hero01",
+      "spineSkin": "b3_douyin",
       "skinId": "skin_19",
       "name": "mèo con (Douyin)",
       "enName": "Kitty",
@@ -144,8 +206,10 @@
     },
     {
       "id": "c1",
+      "bundle": "hero01",
+      "spineSkin": "c1",
       "skinId": "skin_6",
-      "name": "#[classic]",
+      "name": "Classic",
       "enName": "#[classic]",
       "series": "swim",
       "seriesLabel": "Đồ bơi (Swim)",
@@ -155,8 +219,10 @@
     },
     {
       "id": "c1_douyin",
+      "bundle": "hero01",
+      "spineSkin": "c1_douyin",
       "skinId": "skin_6",
-      "name": "#[classic] (Douyin)",
+      "name": "Classic (Douyin)",
       "enName": "#[classic]",
       "series": "swim",
       "seriesLabel": "Đồ bơi (Swim)",
@@ -166,6 +232,8 @@
     },
     {
       "id": "c2",
+      "bundle": "hero01",
+      "spineSkin": "c2",
       "skinId": "skin_7",
       "name": "Tiệc bãi biển",
       "enName": "Sea",
@@ -177,6 +245,8 @@
     },
     {
       "id": "c2_douyin",
+      "bundle": "hero01",
+      "spineSkin": "c2_douyin",
       "skinId": "skin_7",
       "name": "Tiệc bãi biển (Douyin)",
       "enName": "Sea",
@@ -188,6 +258,8 @@
     },
     {
       "id": "c3",
+      "bundle": "hero01",
+      "spineSkin": "c3",
       "skinId": "skin_8",
       "name": "Cựu chiến binh",
       "enName": "Veteran",
@@ -199,6 +271,8 @@
     },
     {
       "id": "c3_douyin",
+      "bundle": "hero01",
+      "spineSkin": "c3_douyin",
       "skinId": "skin_8",
       "name": "Cựu chiến binh (Douyin)",
       "enName": "Veteran",
@@ -210,17 +284,21 @@
     },
     {
       "id": "c4",
+      "bundle": "hero01",
+      "spineSkin": "c4",
       "skinId": "skin_26",
       "name": "Dấu yêu",
       "enName": "Darling",
       "series": "swim",
       "seriesLabel": "Đồ bơi (Swim)",
-      "source": "battle_pass_s1|COMMON:hero_level:50",
+      "source": "wish_prize_wheel",
       "isMod": false,
       "isDouyin": false
     },
     {
       "id": "d1",
+      "bundle": "hero01",
+      "spineSkin": "d1",
       "skinId": "skin_9",
       "name": "D1",
       "enName": "d1",
@@ -232,6 +310,8 @@
     },
     {
       "id": "d2",
+      "bundle": "hero01",
+      "spineSkin": "d2",
       "skinId": "skin_10",
       "name": "Sản xuất tại Shenzhen",
       "enName": "Made in Shenzhen",
@@ -243,6 +323,8 @@
     },
     {
       "id": "d3",
+      "bundle": "hero01",
+      "spineSkin": "d3",
       "skinId": "skin_11",
       "name": "Chuyên nghiệp",
       "enName": "Pro",
@@ -254,6 +336,8 @@
     },
     {
       "id": "e1",
+      "bundle": "hero01",
+      "spineSkin": "e1",
       "skinId": "skin_12",
       "name": "E1",
       "enName": "e1",
@@ -265,6 +349,8 @@
     },
     {
       "id": "e2",
+      "bundle": "hero01",
+      "spineSkin": "e2",
       "skinId": "skin_13",
       "name": "Màu đỏ",
       "enName": "Red",
@@ -276,17 +362,21 @@
     },
     {
       "id": "e3",
+      "bundle": "hero01",
+      "spineSkin": "e3",
       "skinId": "skin_24",
       "name": "Fancy",
       "enName": "Fancy",
       "series": "bunny",
       "seriesLabel": "Thỏ (Bunny)",
-      "source": "battle_pass_s1|COMMON:hero_level:1",
+      "source": "wish_prize_wheel",
       "isMod": false,
       "isDouyin": false
     },
     {
       "id": "f1",
+      "bundle": "hero01",
+      "spineSkin": "f1",
       "skinId": "skin_15",
       "name": "F1",
       "enName": "f1",
@@ -298,6 +388,8 @@
     },
     {
       "id": "f2",
+      "bundle": "hero01",
+      "spineSkin": "f2",
       "skinId": "skin_27",
       "name": "F2",
       "enName": "f2",
@@ -309,17 +401,21 @@
     },
     {
       "id": "f3",
+      "bundle": "hero01",
+      "spineSkin": "f3",
       "skinId": "skin_28",
       "name": "Vàng",
       "enName": "Gold",
       "series": "samurai",
       "seriesLabel": "Samurai",
-      "source": "battle_pass_s3|COMMON:hero_level:1",
+      "source": "wish_prize_wheel",
       "isMod": false,
       "isDouyin": false
     },
     {
       "id": "g1",
+      "bundle": "hero01",
+      "spineSkin": "g1",
       "skinId": "skin_16",
       "name": "G1",
       "enName": "g1",
@@ -331,6 +427,8 @@
     },
     {
       "id": "g2",
+      "bundle": "hero01",
+      "spineSkin": "g2",
       "skinId": "skin_18",
       "name": "Tự do",
       "enName": "Freedom",
@@ -342,6 +440,8 @@
     },
     {
       "id": "h1",
+      "bundle": "hero01",
+      "spineSkin": "h1",
       "skinId": "skin_20",
       "name": "H1",
       "enName": "h1",
@@ -353,6 +453,8 @@
     },
     {
       "id": "h2",
+      "bundle": "hero01",
+      "spineSkin": "h2",
       "skinId": "skin_21",
       "name": "Cinnabar",
       "enName": "Cinnabar",
@@ -364,6 +466,8 @@
     },
     {
       "id": "h3",
+      "bundle": "hero01",
+      "spineSkin": "h3",
       "skinId": "skin_22",
       "name": "Kongfu",
       "enName": "Kongfu",
@@ -375,6 +479,8 @@
     },
     {
       "id": "i1",
+      "bundle": "hero01",
+      "spineSkin": "i1",
       "skinId": "skin_23",
       "name": "I1",
       "enName": "i1",
@@ -386,6 +492,8 @@
     },
     {
       "id": "asuna",
+      "bundle": "hero01",
+      "spineSkin": "asuna",
       "name": "Asuna (V2.3)",
       "enName": "asuna",
       "series": "mod",
@@ -393,6 +501,48 @@
       "source": "Mod v2.4.6 / V2.3 (Mã ASUNA)",
       "note": "Thân liền 1 mảnh KoB (slot[22]/[23]) + lót váy 2 lớp slot[49].",
       "isMod": true,
+      "isDouyin": false
+    },
+    {
+      "bundle": "hero02",
+      "spineSkin": "a1",
+      "id": "hero02:a1",
+      "skinId": "skin_29",
+      "name": "Âm lịch",
+      "enName": "Angel (a1)",
+      "series": "angel",
+      "seriesLabel": "Âm lịch (Angel)",
+      "source": "wish_prize_wheel",
+      "note": "Thiên thần cánh trắng-hồng · Cửa hàng hàng ngày / Vòng quay ước nguyện",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "bundle": "hero02",
+      "spineSkin": "a2",
+      "id": "hero02:a2",
+      "skinId": "skin_31",
+      "name": "Âm lịch — Đêm",
+      "enName": "Angel Night (a2)",
+      "series": "angel",
+      "seriesLabel": "Âm lịch (Angel)",
+      "source": "dsopShop",
+      "note": "Tấn công +2% · Cửa hàng hàng ngày (5000 xu)",
+      "isMod": false,
+      "isDouyin": false
+    },
+    {
+      "bundle": "hero01_1",
+      "spineSkin": "b4",
+      "id": "hero01_1:b4",
+      "skinId": "skin_30",
+      "name": "Hầu gái (B4)",
+      "enName": "Maid B4",
+      "series": "maid",
+      "seriesLabel": "Hầu gái (Maid)",
+      "source": "specialActivity",
+      "note": "Biến thể Hầu gái trong bundle Hero01_1",
+      "isMod": false,
       "isDouyin": false
     }
   ],

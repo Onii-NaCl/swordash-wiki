@@ -8,7 +8,7 @@ export interface SpineAssetBundle {
 }
 
 const SPINE_BASE = './assets/spine/';
-let cachedBundlePromise: Promise<SpineAssetBundle> | null = null;
+const cachedBundles = new Map<string, Promise<SpineAssetBundle>>();
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -20,24 +20,31 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
-export function loadHero01Assets(skelFile = 'unit_hr.skel', atlasFile = 'unit_hr.atlas', textureFile = 'unit_hr.png'): Promise<SpineAssetBundle> {
-  if (!cachedBundlePromise) {
-    cachedBundlePromise = (async () => {
-      const [skelRes, atlasRes, image] = await Promise.all([
-        fetch(`${SPINE_BASE}${skelFile}`),
-        fetch(`${SPINE_BASE}${atlasFile}`),
-        loadImage(`${SPINE_BASE}${textureFile}`),
-      ]);
-      if (!skelRes.ok) throw new Error(`Không tải được ${skelFile} (HTTP ${skelRes.status})`);
-      if (!atlasRes.ok) throw new Error(`Không tải được ${atlasFile} (HTTP ${atlasRes.status})`);
-      const [skelBytes, atlasText] = await Promise.all([skelRes.arrayBuffer(), atlasRes.text()]);
-      return { skelBytes, atlasText, image };
-    })().catch((err) => {
-      cachedBundlePromise = null;
-      throw err;
-    });
-  }
-  return cachedBundlePromise;
+export function loadHero01Assets(
+  skelFile = 'unit_hr.skel',
+  atlasFile = 'unit_hr.atlas',
+  textureFile = 'unit_hr.png',
+): Promise<SpineAssetBundle> {
+  const key = `${skelFile}|${atlasFile}|${textureFile}`;
+  const existing = cachedBundles.get(key);
+  if (existing) return existing;
+
+  const p = (async () => {
+    const [skelRes, atlasRes, image] = await Promise.all([
+      fetch(`${SPINE_BASE}${skelFile}`),
+      fetch(`${SPINE_BASE}${atlasFile}`),
+      loadImage(`${SPINE_BASE}${textureFile}`),
+    ]);
+    if (!skelRes.ok) throw new Error(`Không tải được ${skelFile} (HTTP ${skelRes.status})`);
+    if (!atlasRes.ok) throw new Error(`Không tải được ${atlasFile} (HTTP ${atlasRes.status})`);
+    const [skelBytes, atlasText] = await Promise.all([skelRes.arrayBuffer(), atlasRes.text()]);
+    return { skelBytes, atlasText, image };
+  })().catch((err) => {
+    cachedBundles.delete(key);
+    throw err;
+  });
+  cachedBundles.set(key, p);
+  return p;
 }
 
 export function SpineCanvasStage({

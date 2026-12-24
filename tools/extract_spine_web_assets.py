@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Read-only pure-Python extractor: Swordash/assets/battle_character_hero01.ab
--> Swordash/wiki_web/public/assets/spine/{unit_hr.skel, unit_hr.atlas, unit_hr.png, hero01_manifest.json}
+Read-only pure-Python extractor for ALL 3 Sanny Spine 4.1 bundles:
+  - Swordash/assets/battle_character_hero01.ab   -> public/assets/spine/unit_hr.{skel,atlas,png}
+  - Swordash/assets/battle_character_hero01_1.ab -> public/assets/spine/unit_hr_1.{skel,atlas,png}
+  - Swordash/assets/battle_character_hero02.ab   -> public/assets/spine/unit_hr2.{skel,atlas,png}
+-> public/assets/spine/hero01_manifest.json (35 hero01 skins + hero01_1 b4 + hero02 a1/a2 "Âm lịch" & "Đêm")
 + copies uploaded Swordash(1).jpg -> Swordash/wiki_web/public/favicon.jpg.
 
 Zero external dependencies (no Pillow / numpy / UnityPy).
-100% READ-ONLY on all game bundles and config_raw files.
+100% READ-ONLY on all game bundles and config files.
 """
 import json
 import os
@@ -21,6 +24,7 @@ SW_DIR = os.path.abspath(os.path.join(WIKI_DIR, ".."))
 TOOLS_DIR = os.path.join(SW_DIR, "tools")
 KIT_DIR = os.path.join(TOOLS_DIR, "skin_template_kit")
 CFG_DIR = os.path.join(SW_DIR, "reference", "config_raw")
+SD_CFG_DIR = os.path.join(SW_DIR, "assets", "sd_offline")
 
 sys.path.insert(0, TOOLS_DIR)
 sys.path.insert(0, KIT_DIR)
@@ -28,13 +32,65 @@ sys.path.insert(0, KIT_DIR)
 import build_icons_v243 as b
 import spine41_core as sc
 
-AB_HERO01 = os.path.join(SW_DIR, "assets", "battle_character_hero01.ab")
+ASSETS_DIR = os.path.join(SW_DIR, "assets")
 OUT_SPINE = os.path.join(WIKI_DIR, "public", "assets", "spine")
 OUT_FAVICON = os.path.join(WIKI_DIR, "public", "favicon.jpg")
 FAVICON_SRC = (
     r"C:\Users\PC\.gemini\antigravity\brain\895477d4-7b88-4efd-8c34-a353d07fa558"
     r"\.user_uploaded\media_1798037321512_7b871312.jpg"
 )
+
+BUNDLE_SPECS = [
+    ("hero01", "battle_character_hero01.ab", "unit_hr"),
+    ("hero01_1", "battle_character_hero01_1.ab", "unit_hr_1"),
+    ("hero02", "battle_character_hero02.ab", "unit_hr2"),
+]
+
+# Extra skins living in hero01_1 and hero02 (verified from sd_offline/skin.txt lines 33-35)
+EXTRA_BUNDLE_SKINS = [
+    {
+        "bundle": "hero02",
+        "spineSkin": "a1",
+        "id": "hero02:a1",
+        "skinId": "skin_29",
+        "name": "Âm lịch",
+        "enName": "Angel (a1)",
+        "series": "angel",
+        "seriesLabel": "Âm lịch (Angel)",
+        "source": "wish_prize_wheel",
+        "note": "Thiên thần cánh trắng-hồng · Cửa hàng hàng ngày / Vòng quay ước nguyện",
+        "isMod": False,
+        "isDouyin": False,
+    },
+    {
+        "bundle": "hero02",
+        "spineSkin": "a2",
+        "id": "hero02:a2",
+        "skinId": "skin_31",
+        "name": "Âm lịch — Đêm",
+        "enName": "Angel Night (a2)",
+        "series": "angel",
+        "seriesLabel": "Âm lịch (Angel)",
+        "source": "dsopShop",
+        "note": "Tấn công +2% · Cửa hàng hàng ngày (5000 xu)",
+        "isMod": False,
+        "isDouyin": False,
+    },
+    {
+        "bundle": "hero01_1",
+        "spineSkin": "b4",
+        "id": "hero01_1:b4",
+        "skinId": "skin_30",
+        "name": "Hầu gái (B4)",
+        "enName": "Maid B4",
+        "series": "maid",
+        "seriesLabel": "Hầu gái (Maid)",
+        "source": "specialActivity",
+        "note": "Biến thể Hầu gái trong bundle Hero01_1",
+        "isMod": False,
+        "isDouyin": False,
+    },
+]
 
 # Verified mod weapon mappings (from Swordash/tools/beta_532_rows.py & build_hero_weapons_v243.py)
 MOD_WEAPON_META = {
@@ -56,6 +112,7 @@ SERIES_LABELS = {
     "faker": "Faker",
     "chp": "Chữ thập / CHP",
     "ink": "Thủy mặc (Ink)",
+    "angel": "Âm lịch (Angel)",
     "mod": "Mod",
 }
 
@@ -74,7 +131,7 @@ def encode_rgba_png_topdown(width: int, height: int, rgba_bottom_up: bytes) -> b
     for y in range(height):
         src_y = height - 1 - y
         src_off = src_y * stride
-        raw[dst] = 0  # filter type 0 (None)
+        raw[dst] = 0
         raw[dst + 1 : dst + 1 + stride] = rgba_bottom_up[src_off : src_off + stride]
         dst += stride + 1
     compressed = zlib.compress(bytes(raw), level=6)
@@ -88,10 +145,9 @@ def encode_rgba_png_topdown(width: int, height: int, rgba_bottom_up: bytes) -> b
 
 
 def detect_pma(rgba: bytes) -> tuple[bool, int, int]:
-    """Empirically detect premultiplied alpha by sampling semi-transparent pixels."""
     semi = 0
     exceed = 0
-    step = 4 * 16  # sample every 16th pixel for speed
+    step = 4 * 16
     for i in range(0, len(rgba), step):
         a = rgba[i + 3]
         if 8 < a < 245:
@@ -135,19 +191,14 @@ def load_lang_map():
     return mp
 
 
-def parse_tex2d_wh_fmt(payload: bytes):
-    nl = struct.unpack_from("<I", payload, 0)[0]
-    p = (4 + nl + 3) & ~3
-    # Unity 2022.3 Texture2D: m_ForcedFallbackFormat(4), m_DownscaleFallback(1->4), m_IsAlphaChannelOptional(1->4)
-    p += 4 + 4  # skip fallback fields (4 + 1 + 1 padded to 4)
-    w, h, complete_sz, mips_stripped, tex_fmt = struct.unpack_from("<IIIII", payload, p)
-    return payload[4 : 4 + nl].decode("utf-8", "replace"), w, h, complete_sz, tex_fmt
-
-
 def classify_anim(name: str) -> str:
     if name in ("idle", "idle_outdoor", "idle_outdoor_short", "stand"):
         return "lobby"
-    if name in ("run", "dash", "dash_execute", "float_1", "float_2", "stairs_on", "stairs_off", "walk_off", "come_1", "motor_come", "motor_on", "motor_off"):
+    if name in (
+        "run", "dash", "dash_execute", "float_1", "float_2",
+        "stairs_on", "stairs_off", "walk_off", "come_1",
+        "motor_come", "motor_on", "motor_off",
+    ):
         return "move"
     if name.startswith("attack_skill_"):
         return "skill"
@@ -158,12 +209,11 @@ def classify_anim(name: str) -> str:
     return "other"
 
 
-def main():
-    os.makedirs(OUT_SPINE, exist_ok=True)
-    assert os.path.isfile(AB_HERO01), f"Missing bundle: {AB_HERO01}"
-
-    print(f"[1/4] Reading {AB_HERO01} (read-only)...")
-    raw = open(AB_HERO01, "rb").read()
+def extract_one_bundle(ab_name: str, out_prefix: str):
+    ab_path = os.path.join(ASSETS_DIR, ab_name)
+    assert os.path.isfile(ab_path), f"Missing bundle: {ab_path}"
+    print(f"  Reading {ab_name} (read-only)...")
+    raw = open(ab_path, "rb").read()
     ur, nodes, st = b.decode_unityfs_bundle(raw)
     cab = st[nodes[0][1] : nodes[0][1] + nodes[0][2]]
     ress = st[nodes[1][1] : nodes[1][1] + nodes[1][2]]
@@ -184,10 +234,8 @@ def main():
             elif nm.endswith(".skel"):
                 sk_raw = pl[p2 + 4 : p2 + 4 + sl]
         elif o["cid"] == 28:
-            # Find Texture2D header safely using known resS size match
             nl = struct.unpack_from("<I", pl, 0)[0]
             tname = pl[4 : 4 + nl].decode("utf-8", "replace")
-            # Scan 4-byte aligned offsets near start for (w, h, len(ress))
             found = None
             for off in range((4 + nl + 3) & ~3, min(64 + nl, len(pl) - 20), 4):
                 w, h, csz = struct.unpack_from("<III", pl, off)
@@ -198,44 +246,80 @@ def main():
             if found:
                 tex_meta = found
 
-    assert sk_raw and at_txt and tex_meta, f"Missing asset in bundle (skel={len(sk_raw)}, atlas={len(at_txt)}, tex={tex_meta})"
+    assert sk_raw and at_txt and tex_meta, f"Missing asset in {ab_name} (skel={len(sk_raw)}, atlas={len(at_txt)}, tex={tex_meta})"
     tname, tw, th, tsz, tfmt = tex_meta
-    print(f"      unity={ur} | tex={tname} {tw}x{th} fmt={tfmt} ({tsz} B) | resS={len(ress)} B")
     rgba = ress[:tsz]
     is_pma, semi_cnt, exceed_cnt = detect_pma(rgba)
-    print(f"      PMA check: is_pma={is_pma} (semi={semi_cnt}, rgb>a+3={exceed_cnt})")
 
-    # 2. Write Spine files (normalize atlas page filename line 1 -> unit_hr.png)
-    print("[2/4] Writing unit_hr.skel, unit_hr.atlas, unit_hr.png...")
+    skel_file = f"{out_prefix}.skel"
+    atlas_file = f"{out_prefix}.atlas"
+    tex_file = f"{out_prefix}.png"
+
     atlas_norm = at_txt.replace("\r\n", "\n")
     atlas_lines = atlas_norm.split("\n")
     for idx, ln in enumerate(atlas_lines):
         if ln.strip():
-            if ln.strip() != "unit_hr.png":
-                print(f"      Normalizing atlas page name '{ln.strip()}' -> 'unit_hr.png'")
-                atlas_lines[idx] = "unit_hr.png"
+            if ln.strip() != tex_file:
+                print(f"    Normalizing atlas page '{ln.strip()}' -> '{tex_file}'")
+                atlas_lines[idx] = tex_file
             break
     atlas_norm = "\n".join(atlas_lines)
-    with open(os.path.join(OUT_SPINE, "unit_hr.skel"), "wb") as f:
+
+    with open(os.path.join(OUT_SPINE, skel_file), "wb") as f:
         f.write(sk_raw)
-    with open(os.path.join(OUT_SPINE, "unit_hr.atlas"), "w", encoding="utf-8", newline="\n") as f:
+    with open(os.path.join(OUT_SPINE, atlas_file), "w", encoding="utf-8", newline="\n") as f:
         f.write(atlas_norm)
     png_bytes = encode_rgba_png_topdown(tw, th, rgba)
-    with open(os.path.join(OUT_SPINE, "unit_hr.png"), "wb") as f:
+    with open(os.path.join(OUT_SPINE, tex_file), "wb") as f:
         f.write(png_bytes)
-    print(f"      unit_hr.png={len(png_bytes):,} B | unit_hr.skel={len(sk_raw):,} B | unit_hr.atlas={len(at_txt):,} B")
 
-    # 3. Parse Spine & map verified config metadata
-    print("[3/4] Building verified hero01_manifest.json...")
     sk = sc.FullSkel41(sk_raw)
     sk.parse()
-    lang = load_lang_map()
+    skin_names = [s["name"] for s in sk.skins]
+    print(
+        f"    -> {tex_file} ({tw}x{th}, {len(png_bytes):,} B), {skel_file} ({len(sk_raw):,} B), "
+        f"spine={sk.version}, pma={is_pma} (semi={semi_cnt}, exceed={exceed_cnt}), skins={len(skin_names)}"
+    )
+    return {
+        "skelFile": skel_file,
+        "atlasFile": atlas_file,
+        "textureFile": tex_file,
+        "textureSize": [tw, th],
+        "pma": is_pma,
+        "slotCount": len(sk.slots),
+        "spineVersion": sk.version,
+        "_skel": sk,
+        "_skinNames": skin_names,
+    }
 
-    _, skin_rows = read_tsv(os.path.join(CFG_DIR, "skin.txt"))
+
+def main():
+    os.makedirs(OUT_SPINE, exist_ok=True)
+    print("[1/3] Extracting all 3 Sanny Spine 4.1 bundles...")
+    bundles_info = {}
+    parsed = {}
+    for key, ab_name, prefix in BUNDLE_SPECS:
+        info = extract_one_bundle(ab_name, prefix)
+        parsed[key] = info
+        bundles_info[key] = {
+            k: v for k, v in info.items() if not k.startswith("_")
+        }
+
+    print("[2/3] Building verified hero01_manifest.json...")
+    lang = load_lang_map()
+    skin_tsv = os.path.join(SD_CFG_DIR, "skin.txt")
+    if not os.path.isfile(skin_tsv):
+        skin_tsv = os.path.join(CFG_DIR, "skin.txt")
+    _, skin_rows = read_tsv(skin_tsv)
     skin_by_body = {}
+    skin_by_id = {}
     for r in skin_rows:
+        sid = (r.get("id") or "").strip()
         sn = (r.get("skinName") or "").strip()
-        if sn:
+        asset = (r.get("skeletonDataAsset") or "").strip().lower()
+        if sid:
+            skin_by_id[sid] = r
+        if sn and ("hero02" not in asset and "hero01_1" not in asset):
             skin_by_body[sn] = r
 
     _, eq_rows = read_tsv(os.path.join(CFG_DIR, "equipment.txt"))
@@ -247,7 +331,8 @@ def main():
         if skn.startswith("weapon/"):
             eq_by_skin[skn] = r
 
-    all_skin_names = [s["name"] for s in sk.skins]
+    sk01 = parsed["hero01"]["_skel"]
+    all_skin_names = [s["name"] for s in sk01.skins]
     body_names = [n for n in all_skin_names if not n.startswith("weapon/") and n != "default"]
     weapon_names = sorted(
         [n for n in all_skin_names if n.startswith("weapon/")],
@@ -263,6 +348,8 @@ def main():
         if is_mod:
             body_skins.append({
                 "id": n,
+                "bundle": "hero01",
+                "spineSkin": n,
                 "name": "Asuna (V2.3)",
                 "enName": "asuna",
                 "series": "mod",
@@ -279,10 +366,14 @@ def main():
                 vi, en = lang.get(f"skin_name_{base_n}", ("", ""))
             serie = (row.get("serie") or "").strip()
             display = vi or en or base_n.upper()
+            if display == "#[classic]":
+                display = "Classic"
             if is_douyin:
                 display = f"{display} (Douyin)"
             body_skins.append({
                 "id": n,
+                "bundle": "hero01",
+                "spineSkin": n,
                 "skinId": sid,
                 "name": display,
                 "enName": en or base_n,
@@ -295,6 +386,8 @@ def main():
         else:
             body_skins.append({
                 "id": n,
+                "bundle": "hero01",
+                "spineSkin": n,
                 "name": f"{base_n.upper()} (Douyin)" if is_douyin else n.upper(),
                 "enName": n,
                 "series": base_n[0] if base_n else "other",
@@ -303,6 +396,19 @@ def main():
                 "isMod": False,
                 "isDouyin": is_douyin,
             })
+
+    # Append verified skins from hero02 (Âm lịch / Đêm) and hero01_1 (B4)
+    for ex in EXTRA_BUNDLE_SKINS:
+        bkey = ex["bundle"]
+        if ex["spineSkin"] in parsed[bkey]["_skinNames"]:
+            entry = dict(ex)
+            r = skin_by_id.get(ex["skinId"])
+            if r and (r.get("getWay") or "").strip():
+                entry["source"] = (r.get("getWay") or "").strip()
+            body_skins.append(entry)
+            print(f"    + Added extra skin: {entry['id']} ({entry['name']}) from {bkey}")
+        else:
+            print(f"    ! WARNING: spine skin '{ex['spineSkin']}' not found in {bkey}: {parsed[bkey]['_skinNames']}")
 
     weapon_skins = []
     for wn in weapon_names:
@@ -337,19 +443,17 @@ def main():
                 "isMod": False,
             })
 
-    anims = [
-        {"name": an, "group": classify_anim(an)}
-        for an in sk.animations.keys()
-    ]
+    anims = [{"name": an, "group": classify_anim(an)} for an in sk01.animations.keys()]
 
     manifest = {
-        "spineVersion": sk.version,
-        "atlasFile": "unit_hr.atlas",
-        "skelFile": "unit_hr.skel",
-        "textureFile": "unit_hr.png",
-        "textureSize": [tw, th],
-        "pma": is_pma,
-        "slotCount": len(sk.slots),
+        "spineVersion": parsed["hero01"]["spineVersion"],
+        "atlasFile": parsed["hero01"]["atlasFile"],
+        "skelFile": parsed["hero01"]["skelFile"],
+        "textureFile": parsed["hero01"]["textureFile"],
+        "textureSize": parsed["hero01"]["textureSize"],
+        "pma": parsed["hero01"]["pma"],
+        "slotCount": parsed["hero01"]["slotCount"],
+        "bundles": bundles_info,
         "bodySkins": body_skins,
         "weaponSkins": weapon_skins,
         "animations": anims,
@@ -358,18 +462,15 @@ def main():
     with open(manifest_path, "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=2)
     print(
-        f"      hero01_manifest.json: spine={sk.version}, {len(body_skins)} skins, "
-        f"{len(weapon_skins)} weapons, {len(anims)} anims, pma={is_pma}"
+        f"    hero01_manifest.json: {len(bundles_info)} bundles, {len(body_skins)} skins, "
+        f"{len(weapon_skins)} weapons, {len(anims)} anims"
     )
 
-    # 4. Copy Swordash(1).jpg -> public/favicon.jpg
-    print("[4/4] Copying favicon.jpg...")
+    print("[3/3] Checking favicon.jpg...")
     if os.path.isfile(FAVICON_SRC):
         os.makedirs(os.path.dirname(OUT_FAVICON), exist_ok=True)
         shutil.copy2(FAVICON_SRC, OUT_FAVICON)
-        print(f"      favicon.jpg copied ({os.path.getsize(OUT_FAVICON):,} B)")
-    else:
-        print(f"      WARNING: missing {FAVICON_SRC}")
+        print(f"    favicon.jpg OK ({os.path.getsize(OUT_FAVICON):,} B)")
 
     print("DONE!")
 
